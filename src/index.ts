@@ -1,0 +1,17 @@
+/**
+ * ntds-symbol: Naval Tactical Data System (NTDS) tactical symbols as SVG and Canvas, built only
+ * from public-release sources (see SOURCES.md).
+ */
+
+export { Symbol, PALETTES } from './symbol'
+export type { SymbolOptions, SymbolMetadata, ColorMode } from './symbol'
+export { CATALOG, IDENTITIES, DIMENSIONS, TRACK_TYPES, FAMILY, parseCode, trackCode, findEntry } from './catalog'
+export type { CatalogEntry, Category, Identity, Dimension, Family, TrackType, ParsedCode } from './catalog'
+export type { RaidSize, LetterModifier } from './modifiers'
+export { from2525, fromCot } from './convert'
+export { trackHistory } from './history'
+export type { TrackHistoryOptions } from './history'
+export { SOURCES } from './sources'
+export type { Citation, SourceId } from './sources'
+
+export const version = '0.1.0'
