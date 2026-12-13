@@ -4,7 +4,7 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { CATALOG, DIMENSIONS, IDENTITIES, SOURCES, Symbol, trackCode, trackHistory, type CatalogEntry, type SymbolOptions } from '../src/index'
+import { CATALOG, DIMENSIONS, IDENTITIES, SOURCES, Symbol, trackCode, trackHistory, version, type CatalogEntry, type SymbolOptions } from '../src/index'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -204,7 +204,7 @@ footer { max-width: 1180px; margin: 40px auto 0; padding: 24px; border-top: 1px 
       <button type="button" data-view="display" aria-pressed="true">Display colours</button>
       <button type="button" data-view="manual" aria-pressed="false">As in the manual</button>
     </div>
-    <div class="install">npm install ntds-symbol</div>
+    <div class="install">npm install ntds-symbol · <a href="https://github.com/kineticlogic-io/ntds-symbol">GitHub</a></div>
   </div>
   <div><span class="v-display">${heroPlot('medium')}</span><span class="v-manual">${heroPlot('mono')}</span></div>
 </header>
@@ -263,7 +263,7 @@ ${SECTIONS.map((s) => `<section id="${s.id}"><h2>${s.title}</h2><p>${s.blurb}</p
   <p>Only public-release documents. ${conventions} of the ${total} catalog entries follow a library convention where those documents are silent; each one says so where it appears.</p>
   <ul class="sources">${sources()}</ul>
 </section>
-<footer>MIT licence. Not affiliated with or endorsed by the U.S. Navy or the Department of Defense.</footer>
+<footer><a href="https://github.com/kineticlogic-io/ntds-symbol">kineticlogic-io/ntds-symbol</a>, version ${version}. MIT licence, © 2026 kineticlogic.io. Not affiliated with or endorsed by the U.S. Navy or the Department of Defense.</footer>
 <div id="copied" aria-live="polite"></div>
 <script>${bundle}</script>
 <script>

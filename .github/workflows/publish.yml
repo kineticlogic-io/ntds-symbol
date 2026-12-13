@@ -1,0 +1,73 @@
+# Publishes every merge to main whose package.json version npm does not have yet, then tags the
+# commit v<version> and creates its GitHub release. A merge that keeps the version publishes
+# nothing. Uses npm trusted publishing (OIDC): on npmjs.com, package settings -> Trusted
+# publishers, this repository and workflow (publish.yml). No token is stored.
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: publish
+  cancel-in-progress: false
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Version not on npm yet
+        id: version
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$name@$version" version --prefer-online >/dev/null 2>&1; then
+            echo "::notice::npm already has $name@$version; nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@latest
+      - if: steps.version.outputs.publish == 'true'
+        run: npm ci
+      - if: steps.version.outputs.publish == 'true'
+        run: npm run check
+      - if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          case "$VERSION" in
+            *-*) npm publish --access public --tag next ;;
+            *) npm publish --access public ;;
+          esac
+      - name: Tag and GitHub release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          prerelease=$(case "$VERSION" in *-*) echo --prerelease ;; esac)
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $prerelease
+      - name: npm lists the new version
+        if: steps.version.outputs.publish == 'true'
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        # npm can take several minutes to list a new version; release-sync runs when this ends.
+        run: |
+          for i in $(seq 1 30); do
+            head=$(npm view "$NAME@$VERSION" gitHead --prefer-online 2>/dev/null || true)
+            if [ "$head" = "$GITHUB_SHA" ]; then echo "npm $NAME@$VERSION is $GITHUB_SHA"; exit 0; fi
+            sleep 30
+          done
+          echo "::error::npm $NAME@$VERSION reports gitHead '${head}', expected $GITHUB_SHA."
+          exit 1
