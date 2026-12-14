@@ -1,0 +1,95 @@
+/* The reference's own layout, from stareSDK tokens only (the Navy values are set in navy.ts). */
+
+html, body, #root { height: 100%; margin: 0; }
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--look-page-bg, var(--color-bg-primary));
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+.page-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  margin-right: var(--assistant-width, 0px);
+}
+
+.stack { display: flex; flex-direction: column; gap: var(--space-md); max-width: 1280px; margin: 0 auto; }
+
+.brand { display: inline-flex; font-size: 20px; color: var(--color-accent); }
+.header-actions { display: flex; align-items: center; gap: var(--space-sm); }
+
+.panel-body { padding: var(--space-md); }
+.panel-body > :last-child { margin-bottom: 0; }
+
+.supporting { color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; margin: 0 0 var(--space-sm); }
+code { font-family: var(--font-mono); font-size: 12px; }
+
+.sym { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+.mono-icon { display: inline-flex; line-height: 0; }
+
+.sym-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs, 4px);
+  padding: var(--space-xs, 4px) var(--space-sm);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: inherit;
+  cursor: pointer;
+}
+.sym-button:hover { border-color: var(--color-glass-border); background: var(--brand-subtle); }
+.sym-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.sym-button code { color: var(--color-text-secondary); font-size: 11px; }
+
+.identity { display: inline-flex; align-items: center; gap: var(--space-sm); }
+
+.plot-wrap .plot { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto var(--space-sm); }
+
+.icon-row { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+.icon-row img { border-radius: var(--radius-lg); }
+
+.workspace-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: stretch; }
+.workspace-row > * { flex: 1 1 420px; min-width: 0; }
+
+.form { display: flex; flex-direction: column; gap: var(--space-md); }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-sm); }
+.field { display: flex; flex-direction: column; gap: var(--space-xs, 4px); min-width: 0; }
+.toggle-row { display: flex; align-items: center; gap: var(--space-sm); font-size: 12px; }
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-md);
+}
+.stage-symbol { position: relative; display: inline-block; line-height: 0; }
+.anchor {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translate(-50%, -50%);
+}
+.status { font-size: 12px; color: var(--color-text-secondary); min-height: 1.5em; margin: var(--space-sm) 0; }
+
+.detail { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md); font-family: var(--font-sans); }
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); }
+.detail-head h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.detail-symbol { display: flex; justify-content: center; padding: var(--space-lg) 0; background: var(--color-bg-secondary); border-radius: var(--radius-md); }
+.detail-code { display: flex; align-items: center; gap: var(--space-sm); }
+.detail-badges { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+.detail-sources { margin: 0; padding-left: var(--space-md); font-size: 12px; color: var(--color-text-secondary); }
+
+.footer { max-width: 1280px; margin: var(--space-lg) auto 0; font-size: 11px; color: var(--text-muted); }

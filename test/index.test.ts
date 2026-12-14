@@ -3,7 +3,7 @@ import * as ntds from '../src/index'
 
 describe('public API', () => {
   it('exports the symbol class, catalog, converters and track history', () => {
-    for (const name of ['Symbol', 'CATALOG', 'IDENTITIES', 'DIMENSIONS', 'TRACK_TYPES', 'PALETTES', 'SOURCES', 'parseCode', 'trackCode', 'from2525', 'fromCot', 'trackHistory', 'version']) {
+    for (const name of ['Symbol', 'CATALOG', 'IDENTITIES', 'DIMENSIONS', 'TRACK_TYPES', 'PALETTES', 'SOURCES', 'parseCode', 'trackCode', 'from2525', 'fromCot', 'trackHistory', 'ICON_SVG', 'ICON_MONO_SVG', 'version']) {
       expect(ntds, name).toHaveProperty(name)
     }
   })

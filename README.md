@@ -1,57 +1,106 @@
+<img src="assets/icon/ntds-symbol-128.png" alt="" width="64" height="64" align="right">
+
 # ntds-symbol
 
-Naval Tactical Data System (NTDS) symbols as SVG or Canvas, with an API modelled on
-[milsymbol](https://github.com/spatialillusions/milsymbol). 96 symbols, their modifiers, track
-history, and converters from MIL-STD-2525 and Cursor on Target. No dependencies.
+ntds-symbol is a small library in TypeScript that draws Naval Tactical Data System (NTDS) symbols:
+the circles, diamonds and boxes that U.S. Navy combat information centers use to plot air,
+surface and subsurface contacts. It does for NTDS what
+[milsymbol](https://github.com/spatialillusions/milsymbol) does for MIL-STD-2525 and APP-6, and
+it is built only from documents approved for public release.
 
-[Symbol reference and playground](https://kineticlogic-io.github.io/ntds-symbol/)
+```js
+new ntds.Symbol('track:hostile:air', {
+  size: 32,
+  raidSize: 'many',
+  direction: 225,
+  speed: 40,
+  trackNumber: '4471',
+  altitude: '12',
+}).asSVG()
+```
 
-Built only from public-release documents; see [Sources](#sources).
+The symbols drawn by ntds-symbol, beside the figure they come from:
 
-## Install
+![ntds-symbol's rendering of the NTDS track symbols beside Figure 10-5 of NAVEDTRA 14308A](media/figure-10-5-comparison.png)
+
+**[Symbol reference](https://kineticlogic-io.github.io/ntds-symbol/)**: every symbol drawn live,
+with its code and the document and figure it comes from, the modifiers, and a playground that takes
+a code, a MIL-STD-2525 symbol code or a Cursor on Target type.
+
+## Summary
+
+- **96 symbols** from the U.S. Navy plotting manual (NAVEDTRA 14308A, Figures 10-2, 10-3 and 10-5):
+  tracks, missiles and launch points, aircraft roles, reference and status points, ESM, electronic
+  warfare, acoustic and ASW plot marks, and formation symbols
+- Nine standard identities (pending, unknown, assumed friend, friend, neutral, suspect, hostile,
+  joker, faker) across air, surface and subsurface
+- Modifiers: raid size, engaged, speed leaders, single-letter modifiers, track number, IFF modes,
+  altitude, free text, raid designation and size estimate
+- Track history: x marks, dots and arrows for past positions, estimated and faded tracks
+- Converters from MIL-STD-2525B/C letter codes, MIL-STD-2525D/E numeric codes and Cursor on Target
+  types, so one track feed can be drawn in either symbology
+- SVG or Canvas output, or a data URL, with the anchor and size that map icon layers need
+- Colour by identity (MIL-STD-2525D's palettes) or in one colour, as the manual prints them; an
+  optional outline for busy backgrounds
+- An NTDS icon for your own buttons and menus
+- Every symbol cites the public document it comes from, and every choice the documents leave open
+  is labelled as a library convention
+
+Because it draws plain SVG and canvas, ntds-symbol works with any map or graphics library:
+
+- deck.gl
+- MapLibre GL and Mapbox GL
+- Leaflet
+- OpenLayers
+- Cesium
+- D3
+- Node.js, for server-side rendering
+
+## Getting started
+
+### Install
 
 ```sh
 npm install @kineticlogic/ntds-symbol
 ```
 
-Or in a page with no build step, where the library is the global `ntds`:
+Or load it in a page with no build step. The library is then the global `ntds`:
 
 ```html
 <script src="https://unpkg.com/@kineticlogic/ntds-symbol"></script>
-<script>
-  document.body.innerHTML = new ntds.Symbol('track:hostile:air').asSVG()
-</script>
 ```
 
-Ships ESM, CommonJS, a minified browser bundle (~25 KB) and types.
+### Create a symbol
 
-## Usage
+A symbol is a code and, optionally, an object of options:
 
 ```ts
 import { Symbol } from '@kineticlogic/ntds-symbol'
 
-const symbol = new Symbol('track:hostile:air', {
-  size: 32,           // width in px of the friendly surface circle; every symbol scales with it
-  raidSize: 'many',
-  direction: 225,     // degrees true
-  speed: 40,          // knots: sets the speed leader's length
-  trackNumber: '4471',
-  altitude: '12',
-})
+const symbol = new Symbol('track:friend:air:cap', { size: 32, trackNumber: '7201' })
+```
 
-symbol.asSVG()        // '<svg xmlns="http://www.w3.org/2000/svg" …>…</svg>'
-symbol.toDataURL()    // 'data:image/svg+xml;charset=utf-8,…' for <img> and map icon layers
-symbol.asCanvas()     // HTMLCanvasElement, in the browser
-symbol.getAnchor()    // { x, y }: the plot position, in px from the image's top-left corner
-symbol.getSize()      // { width, height } in px
-symbol.isValid()      // false for a code outside the catalog, which draws a '?' placeholder
-symbol.getMetadata()  // { code, name, category, identity, dimension, type, sources, convention, valid }
+Then draw it the way you need it:
+
+```ts
+symbol.asSVG()      // '<svg xmlns="http://www.w3.org/2000/svg" …>…</svg>'
+symbol.asCanvas()   // HTMLCanvasElement (browser)
+symbol.toDataURL()  // 'data:image/svg+xml;…', for <img> and map icon layers
+```
+
+`getAnchor()` gives the track's position within the image, in pixels from its top-left corner,
+and `getSize()` its width and height. Place the image so that the anchor falls on the track's
+position. Leaders, labels and history make the image larger without moving the anchor.
+
+```ts
+symbol.getAnchor()    // { x, y }
+symbol.getSize()      // { width, height }
+symbol.isValid()      // false for a code that is not in the catalog; a '?' is drawn instead
+symbol.getMetadata()  // { name, identity, dimension, type, category, sources, convention, … }
 symbol.setOptions({ engaged: true }).asSVG()
 ```
 
-Place the image so `getAnchor()` sits on the track's position.
-
-## Codes
+### Codes
 
 A track is `track:<identity>:<dimension>`, with an optional `:<type>`:
 
@@ -62,13 +111,14 @@ A track is `track:<identity>:<dimension>`, with an optional `:<type>`:
 | `type`, friendly identities | surface: `own-ship`, `carrier`; air: `cap`, `asw-patrol`, `asw-helicopter`, `missile` |
 | `type`, hostile identities | surface and subsurface: `ascm-launch`; air: `missile` |
 
-Frames follow NAVEDTRA 14308A §10.3.6: circle for friendly, diamond for hostile, box for unknown;
-upper half for air, whole shape for surface, lower half for subsurface. The other six identities
-use the nearest frame and are marked as conventions.
+NTDS frames follow one rule (NAVEDTRA 14308A §10.3.6): a circle for friendly, a diamond for hostile,
+a box for unknown; the upper half for air, the whole shape for surface and the lower half for
+subsurface. The public sources define those three identities. The other six take the nearest
+frame, and joker and faker add their J and K letters.
 
 Every other symbol is `<category>:<name>`:
 
-| Category | Codes |
+| Category | Names |
 |---|---|
 | `point` | `downed-pilot`, `man-overboard`, `emergency-iff`, `formation-center`, `marshal`, `reference`, `vital-area`, `pim`, `data-link-reference`, `cap-station`, `corridor` |
 | `esm` | `fix`, `intercept`, `bearing` |
@@ -78,35 +128,29 @@ Every other symbol is `<category>:<name>`:
 | `plot` | `own-ship`, `own-ship-track`, `radar-fix`, `weather`, `dead-in-water`, `fade`, `no-iff-reply`, `man-overboard` |
 | `formation` | `guide`, `unit-guide`, `aew`, `cap` |
 
-Codes are case-insensitive. `CATALOG` lists every entry; `parseCode` and `trackCode` read and
-build codes. Lines of bearing (`esm:bearing`, `ew:jamming-source`, `acoustic:torpedo-noise`,
-`acoustic:intercept`, `acoustic:hydrophone-effect`, `asw:torpedo-run-out`) are anchored at their
-tail and point along `direction`.
+Codes are case-insensitive. Lines of bearing (`esm:bearing`, `ew:jamming-source`,
+`acoustic:torpedo-noise`, `acoustic:intercept`, `acoustic:hydrophone-effect` and
+`asw:torpedo-run-out`) are anchored at their tail and point along `direction`.
 
-## Options
+### Options
 
 | Option | Default | Meaning |
 |---|---|---|
-| `size` | `32` | Width in px of the friendly surface circle. Every symbol keeps its proportions to it. |
+| `size` | `32` | Width in pixels of the friendly surface circle. Every symbol keeps its proportions to it. |
 | `strokeWidth` | `2` | Line width in symbol units; the friendly circle is 40 units across. |
 | `colorMode` | `'medium'` | `'medium'` or `'light'` for dark backgrounds, `'dark'` or `'mono'` for light ones. |
 | `color` | | One colour for the whole symbol, overriding the palette. |
-| `outlineWidth` | `0` | A contrasting outline under the symbol, in symbol units, for busy maps. |
-| `outlineColor` | `'#000000'` | The outline's colour. |
-| `direction` | | Degrees true. A track's speed leader, or a line of bearing's direction. |
-| `speed` | `20` | Knots. Sets the speed leader's length. |
-| `leaderScale` | `1` | Speed leader length in symbol units per knot (12 units at least). |
-| `raidSize` | | `'one'`, `'few'` or `'many'`, on hostile-family air tracks. Ignored elsewhere. |
+| `outlineWidth`, `outlineColor` | `0`, `'#000000'` | A contrasting outline under the symbol, in symbol units. |
+| `direction` | | Degrees true: a track's speed leader, or the direction of a line of bearing. |
+| `speed`, `leaderScale` | `20`, `1` | Knots, and leader length in symbol units per knot (12 units at least). |
+| `raidSize` | | `'one'`, `'few'` or `'many'`, on hostile air tracks. |
 | `engaged` | | Engaged with missiles or guns. |
 | `letter` | | `'J'` joker, `'K'` faker, `'U'` unknown, `'T'` tactically significant, `'N'` non-real-time, `'S'` training or simulation. |
-| `trackNumber`, `altitude`, `iffMode2`, `iffMode3`, `text1`, `text2` | | Text tags. |
-| `designation`, `sizeEstimate` | | Raid designation and boxed size estimate for a non-TDS contact, e.g. `'B'` and `'1S'`. |
-| `frequency` | | Printed after the E of `esm:bearing`. |
-| `racket` | `'1'` | Racket number in `ew:passive-df`. |
-| `flash` | `false` | Blinks the symbol (SVG only); the manual shows man overboard flashing. |
-| `fontFamily` | Arial, Helvetica, sans-serif | Font for letters and tags. |
-
-### Colours
+| `trackNumber`, `altitude`, `iffMode2`, `iffMode3`, `text1`, `text2` | | Text around the symbol. |
+| `designation`, `sizeEstimate` | | Raid designation and boxed size estimate for a contact without a track number, e.g. `'B'` and `'1S'`. |
+| `frequency`, `racket` | | Printed in the ESM bearing and EW passive DF symbols. |
+| `flash` | `false` | Blinks the symbol (SVG only). The manual shows man overboard flashing. |
+| `fontFamily` | Arial, Helvetica, sans-serif | Font for letters and text. |
 
 | `colorMode` | Friend | Hostile | Neutral | Unknown | Other symbols |
 |---|---|---|---|---|---|
@@ -115,70 +159,45 @@ tail and point along `direction`.
 | `dark` | `#006B8C` | `#C80000` | `#00A000` | `#E1DC00` | `#000000` |
 | `mono` | `#000000` | `#000000` | `#000000` | `#000000` | `#000000` |
 
-MIL-STD-2525D affiliation colours. Assumed friend uses friend's, suspect, joker and faker use
-hostile's, pending uses unknown's. `PALETTES` exports the table.
-
-## Modifiers
-
-| Modifier | Drawn as | Source |
-|---|---|---|
-| Raid size | Few: a tick beside the left arm of the chevron. Many: a tick across it. | NAVEDTRA 14308A Figure 10-5, p. 10-11 |
-| Engaged | A bar through the plot position, inside the friendly circle and past the hostile frames | NAVEDTRA 14308A Figures 10-3 and 10-5 |
-| Designation and size estimate | Letter at upper left, size in a box beside it | NAVEDTRA 14308A §10.3.2.2 |
-| Letter modifier | Upper right | NSWCDD/TR-07/120 §5.8 (placement: library convention) |
-| Text tags | Track number and altitude at right, IFF modes at left, free text below | NSWCDD/TR-07/120 §5.12 (placement: library convention) |
-| Speed leader | A line from the plot position along `direction` | NSWCDD/TR-07/120 §5.10 (length: library convention) |
-
-## From MIL-STD-2525 and Cursor on Target
+### From MIL-STD-2525 and Cursor on Target
 
 ```ts
 import { from2525, fromCot } from '@kineticlogic/ntds-symbol'
 
-from2525('SHAPWM----*****')        // 'track:hostile:air:missile'    MIL-STD-2525B/C letter code
-from2525('10033000001201000000')   // 'track:friend:surface:carrier' MIL-STD-2525D/E numeric code
-from2525('10150100000000000000')   // 'track:joker:air'              exercise context + suspect
+from2525('SHAPWM----*****')        // 'track:hostile:air:missile'     2525B/C letter code
+from2525('10033000001201000000')   // 'track:friend:surface:carrier'  2525D/E numeric code
 fromCot('a-h-A-M-F')               // 'track:hostile:air'
-fromCot('a-f-S-C-L-C-V')           // 'track:friend:surface:carrier'
 fromCot('a-f-G-U-C')               // null: NTDS has no land frame
 ```
 
-Air, surface and subsurface convert; anything else returns `null`. Exercise identities map to their
-base identity, except that in the 2525D exercise context suspect becomes joker and hostile becomes
-faker.
+Air, sea surface and subsurface convert; land, space and everything else return `null`. Exercise
+identities convert to their base identity, and in MIL-STD-2525D's exercise context a suspect reads
+as joker and a hostile as faker.
 
-## Track history
+### Track history
 
-Past positions as plotted in NAVEDTRA 14308A Figure 10-5: an SVG `<g>` in the coordinates you
-pass, oldest first.
+`trackHistory(points, options)` draws past positions as the manual plots them: x marks joined by
+lines for hostile and unknown, dots for friendly, arrows for a missile, a dotted line for estimated
+positions and a wave where the contact faded. It returns an SVG `<g>` in the coordinates you give
+it, oldest point first.
 
 ```ts
 import { Symbol, trackHistory } from '@kineticlogic/ntds-symbol'
 
-// Past positions projected to screen pixels, oldest first.
-const past = fixes.map((f) => map.project([f.lon, f.lat])).map((p) => [p.x, p.y])
-
-// The current symbol, placed so its anchor sits on the newest position.
-const now = new Symbol('track:hostile:air', { direction: 225, speed: 40 })
-const [x, y] = past[past.length - 1]
+const past = [[40, 120], [90, 100], [140, 80]]          // screen coordinates, oldest first
+const now = new Symbol('track:hostile:air', { direction: 60, speed: 30 })
 const anchor = now.getAnchor()
+const [x, y] = past[past.length - 1]
 
-overlay.innerHTML = trackHistory(past, { identity: 'hostile', markSize: 6 })
+svg.innerHTML = trackHistory(past, { identity: 'hostile' })
   + `<g transform="translate(${x - anchor.x} ${y - anchor.y})">${now.asSVG()}</g>`
 ```
 
-| Option | Meaning |
-|---|---|
-| `identity` | Chooses the marks: dots for friendly identities, x marks for the rest. |
-| `missile` | Arrows toward the newest position. |
-| `estimated` | A dotted line. |
-| `fadedAt` | Index of the position where the contact faded. |
-| `markSize`, `strokeWidth`, `colorMode`, `color` | Size and colour, as for `Symbol`. |
+On a moving map, project the positions to screen coordinates again whenever the view changes.
 
-On a moving map, re-project the points when the view changes.
+### On a map
 
-## On a map
-
-### deck.gl
+deck.gl's `IconLayer` takes the data URL and the anchor directly:
 
 ```ts
 import { IconLayer } from '@deck.gl/layers'
@@ -186,7 +205,7 @@ import { Symbol } from '@kineticlogic/ntds-symbol'
 
 const cache = new Map()
 function icon(track) {
-  const course = Math.round(track.course / 5) * 5
+  const course = Math.round(track.course / 5) * 5   // bounds the cache for live tracks
   const key = `${track.code}|${course}|${track.speed}`
   if (!cache.has(key)) {
     const s = new Symbol(track.code, { size: 28, direction: course, speed: track.speed })
@@ -197,76 +216,105 @@ function icon(track) {
   return cache.get(key)
 }
 
-new IconLayer({
-  id: 'ntds-tracks',
-  data: tracks,
-  getIcon: icon,
-  getPosition: (t) => [t.lon, t.lat],
-  getSize: (t) => icon(t).height,
-  sizeUnits: 'pixels',
+new IconLayer({ id: 'tracks', data: tracks, getIcon: icon, getPosition: (t) => [t.lon, t.lat], getSize: (t) => icon(t).height, sizeUnits: 'pixels' })
+```
+
+Leaflet's `L.icon` does the same:
+
+```ts
+const s = new Symbol('track:unknown:surface', { size: 28 })
+const { width, height } = s.getSize()
+const { x, y } = s.getAnchor()
+L.marker([lat, lon], { icon: L.icon({ iconUrl: s.toDataURL(), iconSize: [width, height], iconAnchor: [x, y] }) }).addTo(map)
+```
+
+MapLibre GL centres icons on their point, so offset the image by the anchor:
+
+```ts
+map.addImage('unknown-surface', image)   // an <img> loaded from s.toDataURL()
+map.addLayer({
+  id: 'contacts', type: 'symbol', source: 'contacts',
+  layout: { 'icon-image': 'unknown-surface', 'icon-allow-overlap': true, 'icon-offset': [width / 2 - x, height / 2 - y] },
 })
 ```
 
-`mask: false` keeps the symbol's colours. Rounding the course keeps the cache bounded.
+### The icon
 
-### MapLibre GL
+The package ships an NTDS icon: a friendly surface contact with its speed leader under a hostile
+air track.
 
-```ts
-const s = new Symbol('track:unknown:subsurface', { size: 28 })
-const { width, height } = s.getSize()
-const { x, y } = s.getAnchor()
+| File | Use |
+|---|---|
+| `@kineticlogic/ntds-symbol/icon/ntds-symbol.svg` | Full colour, any size |
+| `@kineticlogic/ntds-symbol/icon/ntds-symbol-mono.svg` | One colour (`currentColor`), 24 px grid with 2 px strokes, like Tabler icons |
+| `@kineticlogic/ntds-symbol/icon/ntds-symbol-<size>.png` | Full colour at 16, 32, 48, 64, 128, 180, 192, 256 and 512 px |
 
-const img = new Image(width, height)
-img.onload = () => {
-  map.addImage('ntds-unknown-subsurface', img)
-  map.addLayer({
-    id: 'subsurface-contacts',
-    type: 'symbol',
-    source: 'contacts',
-    layout: {
-      'icon-image': 'ntds-unknown-subsurface',
-      'icon-allow-overlap': true,
-      // MapLibre centres the image on the point; this moves the anchor onto it instead.
-      'icon-offset': [width / 2 - x, height / 2 - y],
-    },
-  })
-}
-img.src = s.toDataURL()
+`ICON_SVG` and `ICON_MONO_SVG` export the same two SVGs as strings, for frameworks that render
+markup:
+
+```tsx
+import { ICON_MONO_SVG } from '@kineticlogic/ntds-symbol'
+
+<button aria-label="NTDS symbology"><span dangerouslySetInnerHTML={{ __html: ICON_MONO_SVG }} /></button>
 ```
+
+## Technology
+
+ntds-symbol is TypeScript compiled to plain JavaScript, with no dependencies. The symbols use no
+images or fonts: every frame, mark and arrow is geometry, and only letters and labels are text. It
+draws 1,000 symbols with speed leaders as SVG in about 10 milliseconds on a two-core cloud machine,
+and the browser bundle is 26 KB minified (10 KB gzipped). The package ships ES modules, CommonJS, a
+browser bundle and type definitions.
 
 ## Sources
 
 | Document | Distribution | Supplies |
 |---|---|---|
-| NAVEDTRA 14308A, *Operations Specialist, Volume 1*, Naval Education and Training Command, September 2010 | Distribution Statement A | The frame rule (§10.3.6), every symbol in Figure 10-5, the surface plotting marks in Figure 10-3, the formation symbols in Figure 10-2, raid designation (§10.3.2.2) |
-| NSWCDD/TR-07/120, *Common Navy Warfighting Display Symbology Implementation Guide*, NSWC Dahlgren Division, 2007 | Approved for public release | Letter modifiers, text tags and speed leaders carried over from NTDS and SSDS |
-| MIL-STD-2525D, *Joint Military Symbology*, 10 June 2014 | Approved for public release | Standard identities, affiliation colours, the numeric SIDC |
-| MIL-STD-2525C, *Common Warfighting Symbology*, 17 November 2008 | Distribution A | The letter SIDC |
-| Cursor on Target event types, MITRE | Public | CoT atom types |
+| NAVEDTRA 14308A, *Operations Specialist, Volume 1*, Naval Education and Training Command, September 2010 | Distribution Statement A | The frame rule, every symbol in Figure 10-5, the surface plotting marks in Figure 10-3, the formation symbols in Figure 10-2, raid designation |
+| NSWCDD/TR-07/120, *Common Navy Warfighting Display Symbology Implementation Guide*, NSWC Dahlgren Division, 2007 | Approved for public release | Letter modifiers, text tags and speed leaders carried over from NTDS |
+| MIL-STD-2525D, *Joint Military Symbology*, 2014 | Approved for public release | Standard identities, affiliation colours, numeric symbol codes |
+| MIL-STD-2525C, *Common Warfighting Symbology*, 2008 | Distribution A | Letter symbol codes |
+| Cursor on Target event types, MITRE | Public | CoT types |
 
-[SOURCES.md](SOURCES.md) maps each figure to its codes and lists every convention. Nothing comes
-from non-public specifications (Aegis, SSDS, MIL-STD-6016).
+[SOURCES.md](SOURCES.md) maps each figure to its codes and lists every library convention: where the
+documents are silent (the six extra identities, colours, proportions, where labels sit), the
+library makes a choice and labels it. Display specifications for operational combat systems, such
+as the Aegis Display System, SSDS and MIL-STD-6016 (Link 16), are not public, and nothing from them
+is in this library.
 
-## Contributing
+## Extending ntds-symbol
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+`CATALOG` lists every symbol with its name, category, sources and geometry, and `findEntry`,
+`parseCode` and `trackCode` read and build codes, so you can build pickers, legends and validators
+on the same data the library draws from. New symbols and modifiers are welcome when they come
+from a public-release document; [CONTRIBUTING.md](CONTRIBUTING.md) has the rule and the workflow.
 
 ## Development
 
 ```sh
 npm install
-npm run check     # typecheck, lint, tests, build and the symbol reference (docs/index.html)
-npm run build     # dist/
-npm run gallery   # docs/index.html only (needs dist/)
+npm run check     # typecheck, lint, tests and build
+npm run docs      # rebuilds the symbol reference in docs/ (GitHub Pages)
+npm run docs:dev  # the symbol reference with live reload
+npm run icons     # regenerates assets/icon/ (needs rsvg-convert)
 ```
 
-CI runs `npm run check` and fails if `docs/index.html` is stale.
+The symbol reference is built with [stareSDK](https://github.com/kineticlogic-io/stareSDK)
+components; its source is `docs/src/`. Rebuild it with `npm run docs` and commit the result with
+any change that affects it.
 
 To release, bump `version` in `package.json` in a PR. Merging to `main` publishes it to npm with
 provenance and creates the `v<version>` GitHub release; `release-sync` checks the two agree.
 
-## License
+## Contact
 
-[MIT](LICENSE). © 2026 kineticlogic.io. Contact [admin@kineticlogic.io](mailto:admin@kineticlogic.io).
+ntds-symbol is maintained by [Kinetic Logic](https://github.com/kineticlogic-io). For consulting or
+support, email [admin@kineticlogic.io](mailto:admin@kineticlogic.io).
 
-Not affiliated with or endorsed by the U.S. Navy or the Department of Defense.
+## Licensing
+
+[MIT](LICENSE). © 2026 kineticlogic.io.
+
+Not affiliated with or endorsed by the U.S. Navy or the Department of Defense. The comparison figure
+reproduces NAVEDTRA 14308A Figure 10-5, a U.S. Government work released under Distribution
+Statement A.

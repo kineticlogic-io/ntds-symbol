@@ -15,5 +15,5 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run check
-      - name: Symbol reference is up to date
-        run: git diff --exit-code docs/index.html
+      - name: Symbol reference builds
+        run: npm run docs
