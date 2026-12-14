@@ -324,7 +324,7 @@ ${SECTIONS.map((s) => `<section id="${s.id}"><h2>${s.title}</h2><p>${s.blurb}</p
     $('status').textContent = meta.valid
       ? (via ? 'Converted from ' + via + ' to ' + code + '. ' : '') + meta.name + (meta.convention ? ' (library convention)' : '')
       : 'Not a symbol code. Pick one from the list, or paste a MIL-STD-2525 SIDC or CoT type.'
-    $('snippet').textContent = "import { Symbol } from 'ntds-symbol'\\n\\nconst symbol = new Symbol('" + code + "', " + JSON.stringify(opts, null, 2) + ")\\nsymbol.asSVG()\\nsymbol.getAnchor() // " + JSON.stringify({ x: +a.x.toFixed(1), y: +a.y.toFixed(1) })
+    $('snippet').textContent = "import { Symbol } from '@kineticlogic/ntds-symbol'\\n\\nconst symbol = new Symbol('" + code + "', " + JSON.stringify(opts, null, 2) + ")\\nsymbol.asSVG()\\nsymbol.getAnchor() // " + JSON.stringify({ x: +a.x.toFixed(1), y: +a.y.toFixed(1) })
   }
   $('pf').addEventListener('input', render)
   render()
