@@ -15,7 +15,6 @@ export type Identity = (typeof IDENTITIES)[number]
 export const DIMENSIONS = ['air', 'surface', 'subsurface'] as const
 export type Dimension = (typeof DIMENSIONS)[number]
 
-/** The three NTDS frame families. */
 export type Family = 'friend' | 'hostile' | 'unknown'
 
 export const FAMILY: Readonly<Record<Identity, Family>> = {
@@ -36,7 +35,7 @@ export type TrackType = (typeof TRACK_TYPES)[Family][Dimension][number]
 export type Category = 'track' | 'point' | 'esm' | 'ew' | 'acoustic' | 'asw' | 'plot' | 'formation'
 
 /** Values some symbols print inside themselves. */
-export interface DrawOptions {
+interface DrawOptions {
   /** ESM intercept bearing: the frequency printed after the E. */
   readonly frequency?: string
   /** EW passive DF: the racket number printed under RACKET. */
@@ -59,34 +58,30 @@ export type ParsedCode =
   | { kind: 'track'; identity: Identity; dimension: Dimension; type: TrackType | null }
   | { kind: 'other'; code: string }
 
-// ---------------------------------------------------------------- geometry constants
-
-const R = 20 // friendly circle radius
-const D = 21 // hostile diamond half-diagonal
-const BW = 23 // unknown box half-width
-const BH = 17.5 // unknown box half-height
+const CIRCLE_R = 20
+const DIAMOND_R = 21
+const BOX_W = 23
+const BOX_H = 17.5
 const DOT = 4
-const LBL = 13 // font size for letters drawn inside symbols
+const LETTER_SIZE = 13
 
 const plot = (): Prim => dot(0, 0, DOT)
 
-// ---------------------------------------------------------------- track frames
-
 const FRAMES: Readonly<Record<Family, Readonly<Record<Dimension, () => Prim[]>>>> = {
   friend: {
-    surface: () => [circle(0, 0, R)],
-    air: () => [arc(0, 0, R, 180, 360)],
-    subsurface: () => [arc(0, 0, R, 0, 180)],
+    surface: () => [circle(0, 0, CIRCLE_R)],
+    air: () => [arc(0, 0, CIRCLE_R, 180, 360)],
+    subsurface: () => [arc(0, 0, CIRCLE_R, 0, 180)],
   },
   hostile: {
-    surface: () => [poly([[0, -D], [D, 0], [0, D], [-D, 0]], true)],
-    air: () => [poly([[-D, 0], [0, -D], [D, 0]], false)],
-    subsurface: () => [poly([[-D, 0], [0, D], [D, 0]], false)],
+    surface: () => [poly([[0, -DIAMOND_R], [DIAMOND_R, 0], [0, DIAMOND_R], [-DIAMOND_R, 0]], true)],
+    air: () => [poly([[-DIAMOND_R, 0], [0, -DIAMOND_R], [DIAMOND_R, 0]], false)],
+    subsurface: () => [poly([[-DIAMOND_R, 0], [0, DIAMOND_R], [DIAMOND_R, 0]], false)],
   },
   unknown: {
-    surface: () => [poly([[-BW, -BH], [BW, -BH], [BW, BH], [-BW, BH]], true)],
-    air: () => [poly([[-BW, 0], [-BW, -BH], [BW, -BH], [BW, 0]], false)],
-    subsurface: () => [poly([[-BW, 0], [-BW, BH], [BW, BH], [BW, 0]], false)],
+    surface: () => [poly([[-BOX_W, -BOX_H], [BOX_W, -BOX_H], [BOX_W, BOX_H], [-BOX_W, BOX_H]], true)],
+    air: () => [poly([[-BOX_W, 0], [-BOX_W, -BOX_H], [BOX_W, -BOX_H], [BOX_W, 0]], false)],
+    subsurface: () => [poly([[-BOX_W, 0], [-BOX_W, BOX_H], [BOX_W, BOX_H], [BOX_W, 0]], false)],
   },
 }
 
@@ -94,18 +89,18 @@ const FRAMES: Readonly<Record<Family, Readonly<Record<Dimension, () => Prim[]>>>
 const aswHumps = (): Prim[] => [arc(-10, -12, 10, 180, 360), arc(10, -12, 10, 180, 360), line(-20, -12, -20, 0), line(20, -12, 20, 0)]
 
 const TYPE_DRAW: Readonly<Record<TrackType, (f: Family, d: Dimension) => Prim[]>> = {
-  'own-ship': () => [circle(0, 0, R), line(-R - 7, 0, R + 7, 0), line(0, -R - 7, 0, R + 7), plot()],
-  carrier: () => [circle(0, 0, R), line(0, -R - 7, 0, R + 7), plot()],
-  cap: () => [arc(0, 0, R, 180, 360), line(0, -R, 0, 0), plot()],
+  'own-ship': () => [circle(0, 0, CIRCLE_R), line(-CIRCLE_R - 7, 0, CIRCLE_R + 7, 0), line(0, -CIRCLE_R - 7, 0, CIRCLE_R + 7), plot()],
+  carrier: () => [circle(0, 0, CIRCLE_R), line(0, -CIRCLE_R - 7, 0, CIRCLE_R + 7), plot()],
+  cap: () => [arc(0, 0, CIRCLE_R, 180, 360), line(0, -CIRCLE_R, 0, 0), plot()],
   'asw-patrol': () => [...aswHumps(), line(0, -12, 0, 0), plot()],
   'asw-helicopter': () => [...aswHumps(), line(-20, -27, 20, -27), line(0, -27, 0, 0), plot()],
   missile: (f) => (f === 'friend'
-    ? [arc(0, 0, R, 180, 360), ...[225, 315].map((a) => radial(a, R, R + 8)), ...[45, 135].map((a) => radial(a, 14, 25))]
+    ? [arc(0, 0, CIRCLE_R, 180, 360), ...[225, 315].map((a) => radial(a, CIRCLE_R, CIRCLE_R + 8)), ...[45, 135].map((a) => radial(a, 14, 25))]
     : [poly([[-10, -4], [0, -17], [10, -4]], false), line(-17, -13, 17, 13), line(17, -13, -17, 13), plot()]),
   'ascm-launch': (_f, d) => [
     ...(d === 'surface' ? FRAMES.hostile.surface() : FRAMES.hostile.subsurface()),
-    line(-D, d === 'surface' ? -16 : -14, -D, d === 'surface' ? 16 : D),
-    line(D, d === 'surface' ? -16 : -14, D, d === 'surface' ? 16 : D),
+    line(-DIAMOND_R, d === 'surface' ? -16 : -14, -DIAMOND_R, d === 'surface' ? 16 : DIAMOND_R),
+    line(DIAMOND_R, d === 'surface' ? -16 : -14, DIAMOND_R, d === 'surface' ? 16 : DIAMOND_R),
     plot(),
   ],
 }
@@ -173,13 +168,11 @@ function trackEntries(): CatalogEntry[] {
   return out
 }
 
-// ---------------------------------------------------------------- other symbols
-
 /** Six-armed fix mark (ESM and acoustic fixes) with its letter above the plot position. */
-const fix = (letter: string): Prim[] => [line(-20, 0, 20, 0), radial(-35, -22, 22), radial(35, -22, 22), plot(), text(0, -8, letter, LBL, 'middle')]
+const fix = (letter: string): Prim[] => [line(-20, 0, 20, 0), radial(-35, -22, 22), radial(35, -22, 22), plot(), text(0, -8, letter, LETTER_SIZE, 'middle')]
 
 /** A line of bearing: tail at the origin, arrowhead 44 units out along +x, label above. */
-const bearingLine = (label: string): Prim[] => [line(0, 0, 40, 0), head(44, 0, 0, 9), text(0, -5, label, LBL, 'start')]
+const bearingLine = (label: string): Prim[] => [line(0, 0, 40, 0), head(44, 0, 0, 9), text(0, -5, label, LETTER_SIZE, 'start')]
 
 /** A filled circle letter mark (knuckle, smoke). */
 const ringLetter = (letter: string): Prim[] => [circle(0, 0, 14), text(0, 5.5, letter, 16, 'middle')]
@@ -226,20 +219,18 @@ const scallop = (): Point[] => {
 }
 
 const OTHER: readonly CatalogEntry[] = [
-  // Figure 10-5, p. 10-10: reference and status points
   { code: 'point:downed-pilot', name: 'Downed pilot', category: 'point', sources: [FIG_10_5A], draw: () => [line(0, -16, 0, 16), arc(0, 0, 16, -90, 90), plot()] },
-  { code: 'point:man-overboard', name: 'Man overboard (flashing)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, R), circle(0, 0, 12), plot()] },
+  { code: 'point:man-overboard', name: 'Man overboard (flashing)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, CIRCLE_R), circle(0, 0, 12), plot()] },
   { code: 'point:emergency-iff', name: 'Geographic position of emergency IFF', category: 'point', sources: [FIG_10_5A, FIG_10_3], draw: () => [poly([[-13, -11], [13, -11], [13, 11], [-13, 11]], true), line(-19, 17, 19, -17), plot()] },
   { code: 'point:formation-center', name: 'Formation center', category: 'point', sources: [FIG_10_5A], draw: () => [line(-16, 0, 16, 0), line(0, -16, 0, 16), plot()] },
   { code: 'point:marshal', name: 'Marshal point', category: 'point', sources: [FIG_10_5A], draw: () => [line(-20, 0, 20, 0), line(-20, -11, -20, 11), line(20, -11, 20, 11), plot()] },
   { code: 'point:reference', name: 'Reference point', category: 'point', sources: [FIG_10_5A], draw: () => [line(-16, -14, 16, 14), line(16, -14, -16, 14), plot()] },
-  { code: 'point:vital-area', name: 'Vital area (diameter as appropriate)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, R)] },
-  { code: 'point:pim', name: 'Position and intended movement (PIM)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, R), radial(45, -R, R), radial(135, -R, R), plot()] },
+  { code: 'point:vital-area', name: 'Vital area (diameter as appropriate)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, CIRCLE_R)] },
+  { code: 'point:pim', name: 'Position and intended movement (PIM)', category: 'point', sources: [FIG_10_5A], draw: () => [circle(0, 0, CIRCLE_R), radial(45, -CIRCLE_R, CIRCLE_R), radial(135, -CIRCLE_R, CIRCLE_R), plot()] },
   { code: 'point:data-link-reference', name: 'Data link reference point', category: 'point', sources: [FIG_10_5A], draw: () => [poly([[-17, -15], [17, -15], [17, 15], [-17, 15]], true), line(-17, -15, 17, 15), line(17, -15, -17, 15)] },
   { code: 'point:cap-station', name: 'CAP station', category: 'point', sources: [FIG_10_5A], draw: () => [line(-14, -16, -14, 16), line(14, -16, 14, 16), plot()] },
   { code: 'point:corridor', name: 'Corridor', category: 'point', sources: [FIG_10_5A], draw: () => [line(-18, 0, 18, 0), plot()] },
 
-  // Figure 10-5, p. 10-11: electronic warfare and acoustic
   { code: 'esm:fix', name: 'ESM fix', category: 'esm', sources: [FIG_10_5B], draw: () => fix('E') },
   { code: 'esm:intercept', name: 'ESM intercept', category: 'esm', sources: [FIG_10_5B], draw: () => [circle(0, 0, 18), line(-18, 0, 18, 0)] },
   { code: 'esm:bearing', name: 'ESM intercept (line of bearing, with frequency)', category: 'esm', sources: [FIG_10_5B], bearing: true, draw: (o) => bearingLine(o.frequency ? `E (${o.frequency})` : 'E') },
@@ -254,7 +245,6 @@ const OTHER: readonly CatalogEntry[] = [
   { code: 'acoustic:datum', name: 'Datum', category: 'acoustic', sources: [FIG_10_5B], draw: () => [line(-14, -34, 14, -34), line(0, -34, 0, -8), head(0, 0, 90, 9)] },
   { code: 'acoustic:mad-contact', name: 'MAD contact', category: 'acoustic', sources: [FIG_10_5B], draw: () => [arc(-10, -6, 10, 180, 360), arc(10, -6, 10, 180, 360), poly([[-8, -4], [0, 16], [8, -4]], false)] },
 
-  // Figure 10-5, p. 10-12: ASW plot marks
   { code: 'asw:torpedo-run-out', name: 'Torpedo run out', category: 'asw', sources: [FIG_10_5C], bearing: true, draw: () => [poly(sine(-26, 16, 5, 1.5), false), head(28, 0, 0, 10)] },
   { code: 'asw:torpedo-no-run-out', name: 'Torpedo no run out', category: 'asw', sources: [FIG_10_5C], draw: () => [circle(0, 0, 15), head(-15, 3, 90, 7), head(15, -3, 270, 7), plot()] },
   { code: 'asw:water-entry', name: 'Water entry point', category: 'asw', sources: [FIG_10_5C], draw: () => [line(-20, -10, -20, 0), arc(-10, 0, 10, 0, 180), line(0, -10, 0, 0), arc(10, 0, 10, 0, 180), line(20, -10, 20, 0)] },
@@ -265,17 +255,15 @@ const OTHER: readonly CatalogEntry[] = [
   { code: 'asw:decoy', name: 'Decoy', category: 'asw', sources: [FIG_10_5C], draw: () => boxLetter('D') },
   { code: 'asw:smoke-marker', name: 'Smoke (boxed)', category: 'asw', sources: [FIG_10_5C], draw: () => boxLetter('S') },
 
-  // Figure 10-3, p. 10-6: surface plotting marks
   { code: 'plot:own-ship', name: 'Own ship (APS plotting)', category: 'plot', sources: [FIG_10_3], draw: () => [plot()] },
   { code: 'plot:own-ship-track', name: 'Own ship (track history plot)', category: 'plot', sources: [FIG_10_5C], draw: () => [circle(0, 0, 14), radial(45, -14, 14), radial(135, -14, 14)] },
   { code: 'plot:radar-fix', name: 'Radar fix (APS)', category: 'plot', sources: [FIG_10_3], draw: () => [poly([[0, -15], [15, 10], [-15, 10]], true), plot()] },
   { code: 'plot:weather', name: 'Cloud or rain squall', category: 'plot', sources: [FIG_10_3], draw: () => [poly(scallop(), true), text(0, 5, 'C', 14, 'middle')] },
-  { code: 'plot:dead-in-water', name: '500 yard circle around plot of ship dead in the water (DIW) (APS)', category: 'plot', sources: [FIG_10_3], draw: () => [circle(0, 0, R)] },
+  { code: 'plot:dead-in-water', name: '500 yard circle around plot of ship dead in the water (DIW) (APS)', category: 'plot', sources: [FIG_10_3], draw: () => [circle(0, 0, CIRCLE_R)] },
   { code: 'plot:fade', name: 'Fade plot, off scope', category: 'plot', sources: [FIG_10_3, FIG_10_5C], draw: () => [poly(sine(-16, 16, 4, 3), false)] },
   { code: 'plot:no-iff-reply', name: 'Challenged. No IFF reply', category: 'plot', sources: [FIG_10_3], draw: () => [text(0, 8, 'N', 22, 'middle')] },
   { code: 'plot:man-overboard', name: 'Man overboard (APS): time, longitude and latitude, and sea state', category: 'plot', sources: [FIG_10_3], draw: () => [circle(0, -20, 4), line(0, -16, 0, 2), line(-10, -10, 10, -10), line(0, 2, -7, 16), line(0, 2, 7, 16)] },
 
-  // Figure 10-2, p. 10-6: formation symbols
   { code: 'formation:guide', name: 'The guide', category: 'formation', sources: [FIG_10_2], draw: () => flag(true) },
   { code: 'formation:unit-guide', name: 'Unit guide', category: 'formation', sources: [FIG_10_2], draw: () => flag(false) },
   { code: 'formation:aew', name: 'AEW', category: 'formation', sources: [FIG_10_2], draw: () => [poly(lemniscate(), true)] },

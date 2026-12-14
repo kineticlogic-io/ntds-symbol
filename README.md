@@ -288,7 +288,7 @@ be marked as a convention. [CONTRIBUTING.md](CONTRIBUTING.md) has the rule and t
 
 ```sh
 npm install
-npm run check     # typecheck, tests, build and the symbol reference (docs/index.html)
+npm run check     # typecheck, lint, tests, build and the symbol reference (docs/index.html)
 npm run build     # dist/
 npm run gallery   # docs/index.html only (needs dist/)
 ```

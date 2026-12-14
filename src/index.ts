@@ -14,4 +14,4 @@ export type { TrackHistoryOptions } from './history'
 export { SOURCES } from './sources'
 export type { Citation, SourceId } from './sources'
 
-export const version = '0.1.0'
+export { version } from '../package.json'

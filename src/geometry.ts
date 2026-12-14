@@ -14,7 +14,7 @@ export type Prim =
   | { readonly k: 'text'; readonly x: number; readonly y: number; readonly text: string; readonly size: number; readonly anchor: TextAnchor; readonly bold?: boolean }
   | { readonly k: 'head'; readonly x: number; readonly y: number; readonly angle: number; readonly len: number }
 
-export type TextAnchor = 'start' | 'middle' | 'end'
+type TextAnchor = 'start' | 'middle' | 'end'
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 
@@ -31,7 +31,6 @@ export const arc = (cx: number, cy: number, r: number, a0: number, a1: number): 
 export const circle = (cx: number, cy: number, r: number, dash = false): Prim => (dash ? { k: 'circle', cx, cy, r, dash } : { k: 'circle', cx, cy, r })
 export const dot = (cx: number, cy: number, r: number): Prim => ({ k: 'dot', cx, cy, r })
 export const poly = (pts: readonly Point[], closed: boolean, filled = false): Prim => (filled ? { k: 'poly', pts, closed, filled } : { k: 'poly', pts, closed })
-export const dashedPoly = (pts: readonly Point[]): Prim => ({ k: 'poly', pts, closed: false, dash: true })
 export const text = (x: number, y: number, s: string, size: number, anchor: TextAnchor, bold = true): Prim => ({ k: 'text', x, y, text: s, size, anchor, bold })
 /** A filled arrowhead whose tip is at (x, y), pointing along `angle`. */
 export const head = (x: number, y: number, angle: number, len: number): Prim => ({ k: 'head', x, y, angle, len })
