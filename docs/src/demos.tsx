@@ -1,7 +1,7 @@
 // The guide's live examples, by the name a page's `data-demo` slot gives. Each draws with this
 // checkout's own `src/`, so the guide always shows what the library ships. The Code tab shows each
 // example's function with the data and helpers it uses.
-import { useEffect, useMemo, useState, type ComponentType } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Badge, Button, DataTable, Input, Label, Slider, useTheme, type DataTableColumn } from '@kineticlogic/staresdk'
 import { MapView } from '@kineticlogic/staresdk/map-view'
 import type { StyleSpecification } from 'maplibre-gl'
@@ -107,7 +107,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={`${entry?.name ?? code}: details`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }

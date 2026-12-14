@@ -80,7 +80,8 @@ function IconDemo() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[83,91]},identities:{code:`import { Badge, DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[83,91]},identities:{code:`import { Fragment } from 'react'
+import { Badge, DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { DIMENSIONS, IDENTITIES, Symbol, findEntry, trackCode, type Dimension, type Identity } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
@@ -99,7 +100,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -140,7 +141,8 @@ function ColorModes() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[131,147]},tracktypes:{code:`import { CATALOG, Symbol, findEntry } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[131,147]},tracktypes:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -156,7 +158,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -168,7 +170,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 function TrackTypes() {
   return <SymbolGrid codes={CATALOG.filter((e) => /^track:(friend|hostile):[a-z]+:/.test(e.code)).map((e) => e.code)} />
 }
-`,file:"docs/src/demos.tsx",lines:[157,159]},points:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[157,159]},points:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -184,7 +187,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -196,7 +199,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Points() { return <SymbolGrid codes={codesOf('point')} /> }
-`,file:"docs/src/demos.tsx",lines:[160,160]},esm:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[160,160]},esm:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -212,7 +216,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -224,7 +228,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Esm() { return <SymbolGrid codes={codesOf('esm')} /> }
-`,file:"docs/src/demos.tsx",lines:[161,161]},ew:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[161,161]},ew:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -240,7 +245,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -252,7 +257,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function ElectronicWarfare() { return <SymbolGrid codes={codesOf('ew')} /> }
-`,file:"docs/src/demos.tsx",lines:[162,162]},acoustic:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[162,162]},acoustic:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -268,7 +274,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -280,7 +286,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Acoustic() { return <SymbolGrid codes={codesOf('acoustic')} /> }
-`,file:"docs/src/demos.tsx",lines:[163,163]},asw:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[163,163]},asw:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -296,7 +303,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -308,7 +315,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Asw() { return <SymbolGrid codes={codesOf('asw')} /> }
-`,file:"docs/src/demos.tsx",lines:[164,164]},plotting:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[164,164]},plotting:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -324,7 +332,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
@@ -336,7 +344,8 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function PlottingMarks() { return <SymbolGrid codes={codesOf('plot')} /> }
-`,file:"docs/src/demos.tsx",lines:[165,165]},formation:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[165,165]},formation:{code:`import { Fragment } from 'react'
+import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
 import { placed } from './Sym'
@@ -352,7 +361,7 @@ function SymbolButton({ code, size = 34, withId = false }: { code: string; size?
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
       <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-      <code>{code}</code>
+      <code>{code.split(':').map((part, i) => <Fragment key={i}>{i ? <>:<wbr /></> : null}{part}</Fragment>)}</code>
     </button>
   )
 }
