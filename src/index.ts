@@ -11,6 +11,7 @@ export type { RaidSize, LetterModifier } from './modifiers'
 export { from2525, fromCot } from './convert'
 export { trackHistory } from './history'
 export type { TrackHistoryOptions } from './history'
+export { ICON_SVG, ICON_MONO_SVG } from './icon'
 export { SOURCES } from './sources'
 export type { Citation, SourceId } from './sources'
 

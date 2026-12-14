@@ -12,5 +12,5 @@ Every symbol, modifier and proportion must come from a document **approved for p
 
 1. Write a failing test in `test/` for the behaviour you are adding.
 2. Make it pass.
-3. Run `npm run check` (typecheck, lint, tests, build and gallery). Commit the regenerated `docs/index.html`.
+3. Run `npm run check` (typecheck, lint, tests and build). If the change shows in the symbol reference, run `npm run docs` and commit the rebuilt `docs/`.
 4. Use conventional commits: `feat: …`, `fix: …`, `docs: …`.
