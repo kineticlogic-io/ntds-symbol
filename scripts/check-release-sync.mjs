@@ -10,6 +10,10 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
+// The placeholder npm creates when a package's first version is staged (`npm stage publish`) so a
+// trusted publisher can be configured before the first real publish: no gitHead, no release.
+const IGNORED = new Set(['0.0.0-stage'])
+
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 const { name } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -39,6 +43,7 @@ const releases = JSON.parse(run('gh', ['release', 'list', '--limit', '200', '--j
 
 const problems = []
 for (const version of versions) {
+  if (IGNORED.has(version)) continue
   const tag = `v${version}`
   const gitHead = run('npm', ['view', `${name}@${version}`, 'gitHead', '--prefer-online'])
   if (!releases.includes(tag)) {

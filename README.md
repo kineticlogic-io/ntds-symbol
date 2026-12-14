@@ -314,6 +314,22 @@ the version publishes nothing. The `release-sync` workflow (after each publish r
 fails if any npm version lacks a GitHub release on the commit it was built from, or a release
 never reached npm.
 
+The `publish` workflow authenticates with npm trusted publishing (OIDC), so no npm token is
+stored. npm only lets a trusted publisher be added to a package that already exists, so the first
+release needs a one-time bootstrap by a maintainer with publish rights:
+
+1. From a clone of `main`, with npm 11.15 or later and 2FA on the npm account, run
+   `npm ci && npm stage publish --provenance=false` (provenance can only be signed in CI).
+   Because the package is new, npm creates the placeholder version
+   `0.0.0-stage` (which `release-sync` ignores). Then reject the staged version on npmjs.com
+   (Staged Packages) rather than approving it: the workflow publishes it instead, with provenance
+   and a matching GitHub release.
+2. On npmjs.com, open the package's Settings, Trusted publishing, and add GitHub Actions with
+   organization `kineticlogic-io`, repository `ntds-symbol` and workflow `publish.yml` (no
+   environment). Allow `npm publish`, not only `npm stage publish`.
+3. Within 2 days, run the `publish` workflow from the Actions tab (or merge to `main`). After it
+   succeeds, later releases need only the version bump.
+
 ## License
 
 [MIT](LICENSE). © 2026 kineticlogic.io. For consulting or support, email
