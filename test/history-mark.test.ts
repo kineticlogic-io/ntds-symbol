@@ -121,6 +121,13 @@ describe('HistoryMark output', () => {
     expect(new HistoryMark({ identity: 'joker', color: '#123456' }).getColor()).toBe('#123456')
   })
 
+  it('joins lines round, as the canvas does, so wave crests stay inside the image', () => {
+    const svg = new HistoryMark({ identity: 'unknown', faded: true }).asSVG()
+    expect(svg).toContain('stroke-linejoin="round"')
+    const { height } = new HistoryMark({ identity: 'friend', faded: true }).getSize()
+    expect(height).toBeGreaterThanOrEqual(2 * 0.7 * 6 + 1.5)
+  })
+
   it('uses the stroke width trackHistory uses', () => {
     expect(new HistoryMark({ identity: 'hostile' }).asSVG()).toContain('stroke-width="1.5"')
     expect(new HistoryMark({ identity: 'hostile', strokeWidth: 2.5 }).asSVG()).toContain('stroke-width="2.5"')

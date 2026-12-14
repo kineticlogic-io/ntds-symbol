@@ -248,6 +248,7 @@ new IconLayer({
   getPosition: (p) => [p.lon, p.lat],
   getSize: (p) => mark(p).height,
   getAngle: (p) => (p.missile ? bearing - p.course : 0),   // counter-clockwise on screen; bearing is the map's
+  updateTriggers: { getAngle: [bearing] },                 // deck.gl caches accessors: re-run getAngle when the map turns
 })
 ```
 

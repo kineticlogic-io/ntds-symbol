@@ -155,7 +155,7 @@ export class HistoryMark {
     const color = this.getColor()
     const vb = [box.x0 - pad, box.y0 - pad, width, height].map(fmt).join(' ')
     return `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${fmt(width)}" height="${fmt(height)}" viewBox="${vb}">`
-      + `<g stroke-width="${fmt(sw)}" stroke-linecap="round">${toSvgElements(prims, { stroke: color, fill: color, strokeWidth: sw })}</g></svg>`
+      + `<g stroke-width="${fmt(sw)}" stroke-linecap="round" stroke-linejoin="round">${toSvgElements(prims, { stroke: color, fill: color, strokeWidth: sw })}</g></svg>`
   }
 
   /** The SVG as a data URL, for map icon layers and `<img>` elements. */
