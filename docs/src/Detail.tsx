@@ -8,10 +8,9 @@ import { Sym } from './Sym'
 interface DetailProps {
   code: string
   onClose: () => void
-  onTry: (code: string) => void
 }
 
-export function Detail({ code, onClose, onTry }: DetailProps) {
+export function Detail({ code, onClose }: DetailProps) {
   const { toast } = useToast()
   const meta = new Symbol(code).getMetadata()
   const copy = () => {
@@ -42,7 +41,7 @@ export function Detail({ code, onClose, onTry }: DetailProps) {
       ) : null}
       {meta.convention ? <p className="supporting">{meta.convention}</p> : null}
       <MDText markdown={usage} />
-      <Button variant="secondary" size="sm" icon={<TbFlask />} onClick={() => onTry(meta.code)}>Open in playground</Button>
+      <a className="detail-link" href={`./playground.html?code=${encodeURIComponent(meta.code)}`}><TbFlask aria-hidden /> Open in playground</a>
     </div>
   )
 }

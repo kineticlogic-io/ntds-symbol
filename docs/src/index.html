@@ -1,13 +1,46 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="NTDS naval tactical symbols for web maps and displays: every symbol, its code and its public source.">
-<title>ntds-symbol</title>
+<title>ntds-symbol: NTDS symbols for web maps and displays</title>
 </head>
 <body>
-<div id="root"></div>
-<script type="module" src="./main.tsx"></script>
+<h1>NTDS symbols for web maps and displays</h1>
+<p class="lede"><code>@kineticlogic/ntds-symbol</code> draws the Naval Tactical Data System symbols from the U.S. Navy plotting
+  manual as SVG or Canvas, built only from documents approved for public release. Every symbol in this guide is drawn live
+  by this release, with the code that draws it one tab away.</p>
+
+<div class="example" data-demo="tacticalplot" data-flush></div>
+<p class="caption-line">Own ship south of Crete with a carrier in company, a hostile air raid inbound with its track history, CAP on
+  station, an engaged surface contact, a skunk with its designation, and a submarine contact with a helicopter and datum, on a
+  stareSDK <code>MapView</code>.</p>
+
+<h2>Start here</h2>
+<div class="cards">
+  <a class="card" href="./getting-started.html"><strong>Getting started</strong><span>Install, draw a first symbol, put it on a map, and the icon.</span></a>
+  <a class="card" href="./codes-and-identities.html"><strong>Codes and identities</strong><span>How a code is built, the nine identities across air, surface and subsurface, and the colour modes.</span></a>
+  <a class="card" href="./playground.html"><strong>Playground</strong><span>Paste a code, a MIL-STD-2525 symbol code or a Cursor on Target type and get the code that draws it.</span></a>
+</div>
+
+<h2>Symbols</h2>
+<div class="cards">
+  <a class="card" href="./tracks.html"><strong>Tracks</strong><span>Identities, dimensions and the track types the manual defines.</span></a>
+  <a class="card" href="./points-and-esm.html"><strong>Points and ESM</strong><span>Reference and status points, ESM and electronic warfare.</span></a>
+  <a class="card" href="./acoustic-and-asw.html"><strong>Acoustic and ASW</strong><span>Acoustic contacts and ASW plot marks.</span></a>
+  <a class="card" href="./plotting-and-formation.html"><strong>Plotting and formation</strong><span>Surface plotting marks and formation symbols.</span></a>
+  <a class="card" href="./modifiers-and-history.html"><strong>Modifiers and history</strong><span>Raid size, engaged, speed leaders, text tags and track history.</span></a>
+  <a class="card" href="./converters.html"><strong>Converters</strong><span>MIL-STD-2525B through E and Cursor on Target into NTDS.</span></a>
+</div>
+
+<h2>At a glance</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr><td>Symbols</td><td>96 from NAVEDTRA 14308A Figures 10-2, 10-3 and 10-5, each citing the document it comes from</td></tr>
+<tr><td>Identities</td><td>Friendly, hostile and unknown from the source; pending, assumed friend, neutral, suspect, joker and faker by labelled convention</td></tr>
+<tr><td>Output</td><td>SVG, Canvas or a data URL, with the anchor and size that map icon layers need</td></tr>
+<tr><td>Converters</td><td>MIL-STD-2525B/C letter codes, 2525D/E numeric codes and Cursor on Target types</td></tr>
+<tr><td>Size</td><td>No dependencies; 26 KB minified for the browser (10 KB gzipped)</td></tr>
+<tr><td>Works with</td><td>deck.gl, MapLibre GL, Mapbox GL, Leaflet, OpenLayers, Cesium, D3 and Node.js</td></tr>
+</tbody>
+</table></div>
 </body>
 </html>

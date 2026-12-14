@@ -1,9 +1,9 @@
-/** Playground: any code, MIL-STD-2525 SIDC or CoT type, with the main options, and the code to draw it. */
+/** Playground: any code, MIL-STD-2525 SIDC or CoT type, with the main options, and the code to draw it. A `?code=` in the page URL picks the starting code. */
 
 import { useMemo, useState } from 'react'
-import { CollapsiblePanel, FieldSelect, Input, Label, MDText, Toggle } from '@kineticlogic/staresdk'
-import { CATALOG, Symbol, from2525, fromCot, type SymbolOptions } from '../../../src/index'
-import { useSymbolStyle } from '../navy'
+import { FieldSelect, Input, Label, MDText, Toggle } from '@kineticlogic/staresdk'
+import { CATALOG, Symbol, from2525, fromCot, type SymbolOptions } from '../../src/index'
+import { useSymbolStyle } from './navy'
 
 interface Form {
   size: string
@@ -99,17 +99,16 @@ function Preview({ raw, form }: { raw: string; form: Form }) {
   )
 }
 
-export function Playground({ code, setCode }: { code: string; setCode: (c: string) => void }) {
+const initialCode = () => new URLSearchParams(location.search).get('code') ?? 'track:hostile:air'
+
+export function Playground() {
+  const [code, setCode] = useState(initialCode)
   const [form, setForm] = useState<Form>(EMPTY)
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }))
   return (
     <div className="workspace-row">
-      <CollapsiblePanel title="Options">
-        <div className="panel-body"><OptionsForm code={code} setCode={setCode} f={form} set={set} /></div>
-      </CollapsiblePanel>
-      <CollapsiblePanel title="Preview">
-        <div className="panel-body"><Preview raw={code} form={form} /></div>
-      </CollapsiblePanel>
+      <OptionsForm code={code} setCode={setCode} f={form} set={set} />
+      <div><Preview raw={code} form={form} /></div>
     </div>
   )
 }

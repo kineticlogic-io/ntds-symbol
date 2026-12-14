@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Getting started</title>
+</head>
+<body>
+<h1>Getting started</h1>
+<p class="lede">Install the package, draw a symbol, and place it on a map.</p>
+
+<h2>Install</h2>
+<pre><code>npm install @kineticlogic/ntds-symbol</code></pre>
+<p>Or load it in a page with no build step. The library is then the global <code>ntds</code>:</p>
+<pre><code>&lt;script src="https://unpkg.com/@kineticlogic/ntds-symbol"&gt;&lt;/script&gt;</code></pre>
+
+<section class="component">
+<h2>Create a symbol</h2>
+<p class="summary">A symbol is a code and, optionally, an object of options. Draw it as SVG, on a canvas or as a data URL.</p>
+<div class="example" data-demo="firstsymbol"></div>
+<pre><code>import { Symbol } from '@kineticlogic/ntds-symbol'
+
+const symbol = new Symbol('track:hostile:air', { size: 64, direction: 225, speed: 40, trackNumber: '4471' })
+symbol.asSVG()      // SVG markup
+symbol.asCanvas()   // HTMLCanvasElement (browser)
+symbol.toDataURL()  // for &lt;img&gt; and map icon layers</code></pre>
+<ul class="notes">
+  <li><code>getAnchor()</code> is the track's position within the image, in pixels from its top-left corner; the dot marks it above. Place the image so the anchor falls on the track's position.</li>
+  <li>Leaders, labels and history make the image larger without moving the anchor.</li>
+  <li><code>isValid()</code> is false for a code that is not in the catalog, and a <code>?</code> is drawn instead.</li>
+</ul>
+</section>
+
+<h2>On a map</h2>
+<p>deck.gl's <code>IconLayer</code> takes the data URL and the anchor directly:</p>
+<pre><code>import { IconLayer } from '@deck.gl/layers'
+import { Symbol } from '@kineticlogic/ntds-symbol'
+
+const cache = new Map()
+function icon(track) {
+  const course = Math.round(track.course / 5) * 5   // bounds the cache for live tracks
+  const key = `${track.code}|${course}|${track.speed}`
+  if (!cache.has(key)) {
+    const s = new Symbol(track.code, { size: 28, direction: course, speed: track.speed })
+    const { width, height } = s.getSize()
+    const { x, y } = s.getAnchor()
+    cache.set(key, { url: s.toDataURL(), id: key, width, height, anchorX: x, anchorY: y, mask: false })
+  }
+  return cache.get(key)
+}
+
+new IconLayer({ id: 'tracks', data: tracks, getIcon: icon, getPosition: (t) =&gt; [t.lon, t.lat], getSize: (t) =&gt; icon(t).height, sizeUnits: 'pixels' })</code></pre>
+<p>Leaflet's <code>L.icon</code> does the same:</p>
+<pre><code>const s = new Symbol('track:unknown:surface', { size: 28 })
+const { width, height } = s.getSize()
+const { x, y } = s.getAnchor()
+L.marker([lat, lon], { icon: L.icon({ iconUrl: s.toDataURL(), iconSize: [width, height], iconAnchor: [x, y] }) }).addTo(map)</code></pre>
+<p>MapLibre GL centres icons on their point, so offset the image by the anchor:</p>
+<pre><code>map.addImage('unknown-surface', image)   // an &lt;img&gt; loaded from s.toDataURL()
+map.addLayer({
+  id: 'contacts', type: 'symbol', source: 'contacts',
+  layout: { 'icon-image': 'unknown-surface', 'icon-allow-overlap': true, 'icon-offset': [width / 2 - x, height / 2 - y] },
+})</code></pre>
+
+<section class="component">
+<h2>The icon</h2>
+<p class="summary">An NTDS icon for your own buttons and menus: a friendly surface contact with its speed leader under a hostile air track.</p>
+<div class="example" data-demo="icon"></div>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>@kineticlogic/ntds-symbol/icon/ntds-symbol.svg</code></td><td>Full colour, any size</td></tr>
+<tr><td><code>@kineticlogic/ntds-symbol/icon/ntds-symbol-mono.svg</code></td><td>One colour (<code>currentColor</code>) on a 24 px grid with 2 px strokes, like Tabler icons</td></tr>
+<tr><td><code>@kineticlogic/ntds-symbol/icon/ntds-symbol-&lt;size&gt;.png</code></td><td>Full colour at 16, 32, 48, 64, 128, 180, 192, 256 and 512 px</td></tr>
+</tbody>
+</table></div>
+<p><code>ICON_SVG</code> and <code>ICON_MONO_SVG</code> export the same two SVGs as strings, for frameworks that render markup.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Modifiers and history</title>
+</head>
+<body>
+<h1>Modifiers and history</h1>
+<p class="lede">Options that change how a track reads: its raid size, engagement, motion and labels, and where it has been.</p>
+
+<section class="component" data-options="SymbolOptions:raidSize">
+<h2>Raid size</h2>
+<p class="summary">Hostile air raids of one, a few or many aircraft.</p>
+<div class="example" data-demo="raidsize"></div>
+<ul class="notes"><li>Source: NAVEDTRA 14308A Figure 10-5, p. 10-11.</li></ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:engaged">
+<h2>Engaged</h2>
+<p class="summary">A track engaged with missiles or guns.</p>
+<div class="example" data-demo="engaged"></div>
+<ul class="notes"><li>Source: NAVEDTRA 14308A Figures 10-3 and 10-5.</li></ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:direction speed leaderScale">
+<h2>Speed leaders</h2>
+<p class="summary">A line from the symbol along its direction, its length set by speed.</p>
+<div class="example" data-demo="speedleader"></div>
+<ul class="notes">
+  <li>NSWCDD/TR-07/120 §5.10 carries the speed leader over from NTDS. Its length per knot is a library convention: <code>leaderScale</code> symbol units per knot, 12 units at least.</li>
+  <li><code>speed</code> defaults to 20 knots when only <code>direction</code> is given.</li>
+</ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:letter">
+<h2>Letter modifiers</h2>
+<p class="summary">J joker, K faker, U unknown, T tactically significant, N non-real-time and S training or simulation.</p>
+<div class="example" data-demo="letters"></div>
+<ul class="notes"><li>NSWCDD/TR-07/120 §5.8 names the letters; where each sits is a library convention.</li></ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:trackNumber altitude iffMode2 iffMode3 text1 text2 fontFamily">
+<h2>Text tags</h2>
+<p class="summary">Track number, IFF modes, altitude and two free-text lines around the symbol.</p>
+<div class="example" data-demo="texttags"></div>
+<ul class="notes"><li>NSWCDD/TR-07/120 §5.12 names the tags; where each sits is a library convention.</li></ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:designation sizeEstimate">
+<h2>Designation and size estimate</h2>
+<p class="summary">A raid designation letter and a boxed size estimate for a contact without a track number.</p>
+<div class="example" data-demo="designation"></div>
+<ul class="notes"><li>Source: NAVEDTRA 14308A §10.3.2.2.</li></ul>
+</section>
+
+<section class="component" data-options="SymbolOptions:outlineWidth outlineColor">
+<h2>Outline</h2>
+<p class="summary">A contrasting outline under the symbol, for busy maps and imagery.</p>
+<div class="example" data-demo="outline"></div>
+</section>
+
+<section class="component" data-options="TrackHistoryOptions">
+<h2>Track history</h2>
+<p class="summary"><code>trackHistory(points, options)</code> draws past positions as the manual plots them, as an SVG group in your own coordinates.</p>
+<div class="example" data-demo="trackhistory"></div>
+<ul class="notes">
+  <li>x marks joined by lines for hostile and unknown, dots for friendly, arrows for a missile, a dotted line for estimated positions and a wave where the contact faded (NAVEDTRA 14308A Figure 10-5, p. 10-12).</li>
+  <li>Points go oldest first. Draw the current symbol at the newest point, and on a moving map project the positions again whenever the view changes.</li>
+</ul>
+</section>
+</body>
+</html>

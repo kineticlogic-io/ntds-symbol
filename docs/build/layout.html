@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- slot:title --></title>
+<meta name="description" content="<!-- slot:description -->">
+<link rel="icon" type="image/png" href="../../assets/icon/ntds-symbol-64.png">
+<link rel="apple-touch-icon" href="../../assets/icon/ntds-symbol-180.png">
+<script>
+  // Paint the reader's theme before first render: their saved choice, else their system setting.
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('theme') } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+<script type="module" src="./main.tsx"></script>
+</head>
+<body>
+<header class="guide-header">
+  <span class="guide-slot" id="header-menu"></span>
+  <a class="guide-brand" href="./index.html"><img src="../../assets/icon/ntds-symbol-64.png" alt="" width="24" height="24">NTDS<span>-symbol</span></a>
+  <span class="guide-version">v<!-- slot:version --></span>
+  <span class="guide-search" id="header-search"></span>
+  <span class="guide-slot" id="header-view"></span>
+  <nav class="guide-nav" aria-label="Project">
+    <a href="https://github.com/kineticlogic-io/ntds-symbol">GitHub</a>
+    <a href="https://www.npmjs.com/package/@kineticlogic/ntds-symbol">npm</a>
+  </nav>
+  <span class="guide-slot" id="header-actions"></span>
+</header>
+
+<div class="guide-layout">
+  <aside class="guide-rail" id="guide-rail" aria-label="Guide">
+    <nav class="toc" aria-label="Pages"><!-- slot:nav --></nav>
+  </aside>
+
+  <main class="guide">
+<!-- slot:content -->
+<!-- slot:pager -->
+    <footer class="guide-footer">ntds-symbol v<!-- slot:version --> · MIT licence, © 2026 kineticlogic.io · Built from public-release sources; not affiliated with or endorsed by the U.S. Navy or the Department of Defense.</footer>
+  </main>
+</div>
+</body>
+</html>
