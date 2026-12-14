@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Converters</title>
+</head>
+<body>
+<h1>Converters</h1>
+<p class="lede">Draw a MIL-STD-2525 or Cursor on Target track feed in NTDS.</p>
+
+<section class="component">
+<h2>from2525</h2>
+<p class="summary"><code>from2525(sidc)</code> takes a MIL-STD-2525B/C letter code or a 2525D/E numeric code and returns an NTDS code, or <code>null</code>.</p>
+<div class="example" data-demo="from2525"></div>
+<ul class="notes">
+  <li>Air, sea surface and subsurface convert; land, space and everything else return <code>null</code>, since NTDS has no frame for them.</li>
+  <li>Exercise identities convert to their base identity. In MIL-STD-2525D's exercise context a suspect reads as joker and a hostile as faker.</li>
+</ul>
+</section>
+
+<section class="component">
+<h2>fromCot</h2>
+<p class="summary"><code>fromCot(type)</code> takes a Cursor on Target event type such as <code>a-h-A-M-F</code> and returns an NTDS code, or <code>null</code>.</p>
+<div class="example" data-demo="fromcot"></div>
+</section>
+</body>
+</html>
