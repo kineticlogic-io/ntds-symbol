@@ -23,13 +23,13 @@ and where those documents are silent the library's own choice is labelled as a c
 ## Install
 
 ```sh
-npm install ntds-symbol
+npm install @kineticlogic/ntds-symbol
 ```
 
 Or in a page with no build step, where the library is the global `ntds`:
 
 ```html
-<script src="https://unpkg.com/ntds-symbol"></script>
+<script src="https://unpkg.com/@kineticlogic/ntds-symbol"></script>
 <script>
   document.body.innerHTML = new ntds.Symbol('track:hostile:air').asSVG()
 </script>
@@ -41,7 +41,7 @@ definitions.
 ## Usage
 
 ```ts
-import { Symbol } from 'ntds-symbol'
+import { Symbol } from '@kineticlogic/ntds-symbol'
 
 const symbol = new Symbol('track:hostile:air', {
   size: 32,           // width in px of the friendly surface circle; every symbol scales with it
@@ -153,7 +153,7 @@ Text tags always sit outside the frame and the engaged bar.
 ## From MIL-STD-2525 and Cursor on Target
 
 ```ts
-import { from2525, fromCot } from 'ntds-symbol'
+import { from2525, fromCot } from '@kineticlogic/ntds-symbol'
 
 from2525('SHAPWM----*****')        // 'track:hostile:air:missile'    MIL-STD-2525B/C letter code
 from2525('10033000001201000000')   // 'track:friend:surface:carrier' MIL-STD-2525D/E numeric code
@@ -178,7 +178,7 @@ where the contact faded. It returns an SVG `<g>` in the coordinates you pass, ol
 Draw the current symbol at the newest point.
 
 ```ts
-import { Symbol, trackHistory } from 'ntds-symbol'
+import { Symbol, trackHistory } from '@kineticlogic/ntds-symbol'
 
 // Past positions projected to screen pixels, oldest first.
 const past = fixes.map((f) => map.project([f.lon, f.lat])).map((p) => [p.x, p.y])
@@ -210,7 +210,7 @@ overlays, printouts and status boards.
 
 ```ts
 import { IconLayer } from '@deck.gl/layers'
-import { Symbol } from 'ntds-symbol'
+import { Symbol } from '@kineticlogic/ntds-symbol'
 
 const cache = new Map()
 function icon(track) {

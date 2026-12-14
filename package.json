@@ -1,5 +1,5 @@
 {
-  "name": "ntds-symbol",
+  "name": "@kineticlogic/ntds-symbol",
   "version": "0.1.0",
   "description": "Naval Tactical Data System (NTDS) tactical symbols as SVG and Canvas, built from public-release sources. A milsymbol-style API for naval track symbology.",
   "license": "MIT",
