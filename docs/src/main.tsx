@@ -20,6 +20,7 @@ import { Button, DockProvider, SegmentedControl, SideNav, ThemeProvider, ToastPr
 import sections from 'virtual:guide-search'
 import { DEMOS } from './demos'
 import { Detail } from './Detail'
+import { ExampleBoundary } from './boundary'
 import { Example } from './example'
 import { applyNavy, symbolStyle, SymbolStyleContext, type SymbolView } from './navy'
 import { Search } from './search'
@@ -143,7 +144,7 @@ function Guide() {
       continue
     }
     const content = slot.classList.contains('example') ? <Example name={name} Demo={Demo} /> : <Suspense fallback={null}><Demo /></Suspense>
-    portals.push(createPortal(content, slot, name))
+    portals.push(createPortal(<ExampleBoundary name={name}>{content}</ExampleBoundary>, slot, name))
   }
   const menu = document.getElementById('header-menu')
   const search = document.getElementById('header-search')
