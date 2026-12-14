@@ -1,17 +1,22 @@
-// Builds the symbol reference (GitHub Pages) from `docs/src/` into `docs/`:
+// Builds the ntds-symbol guide (GitHub Pages) from `docs/src/` into `docs/`:
 //
 //   npm run docs
 //
-// The page is built from stareSDK components on Navy colour tokens, and draws every symbol with
-// this checkout's own `src/`, so the reference always shows what the library ships.
+// One page per entry in `docs/build/pages.ts`, each wrapped in the shared layout by
+// `docs/build/guide.ts`, the same build as stareSDK's guide. Every example draws with this
+// checkout's own `src/`, so the guide always shows what the library ships.
 //
-// `docs/index.html` and `docs/assets/` are generated: edit `docs/src/` and rebuild.
-import { readdirSync, rmSync } from 'node:fs'
+// The pages in `docs/` and `docs/assets/` are generated: edit `docs/src/` and rebuild.
+import { readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import { guidePages } from './build/guide.ts'
+import { PAGES } from './build/pages.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const root = join(here, '..')
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
 
 /** `docs/` also holds the sources, so only the previous build's output is cleared. */
 function cleanOutput(): Plugin {
@@ -19,7 +24,7 @@ function cleanOutput(): Plugin {
     name: 'ntds-symbol-clean-docs-output',
     buildStart() {
       rmSync(join(here, 'assets'), { recursive: true, force: true })
-      for (const f of readdirSync(here)) if (f === 'index.html') rmSync(join(here, f))
+      for (const p of PAGES) rmSync(join(here, p.file), { force: true })
     },
   }
 }
@@ -28,12 +33,13 @@ export default defineConfig({
   root: join(here, 'src'),
   base: './',
   publicDir: false,
-  plugins: [cleanOutput()],
+  plugins: [cleanOutput(), guidePages(root, version)],
   build: {
     outDir: here,
     emptyOutDir: false,
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
+      input: Object.fromEntries(PAGES.map(p => [p.file.replace(/\.html$/, ''), join(here, 'src', p.file)])),
       // framer-motion's "use client" directives mean nothing outside a server-components build.
       onwarn(warning, warn) {
         if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') warn(warning)

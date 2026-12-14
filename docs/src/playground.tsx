@@ -1,9 +1,10 @@
-/** Playground: any code, MIL-STD-2525 SIDC or CoT type, with the main options, and the code to draw it. */
+/** Playground: any code, MIL-STD-2525 SIDC or CoT type, with the main options, and the code to draw it. A `?code=` in the page URL picks the starting code. */
 
 import { useMemo, useState } from 'react'
-import { CollapsiblePanel, FieldSelect, Input, Label, MDText, Toggle } from '@kineticlogic/staresdk'
-import { CATALOG, Symbol, from2525, fromCot, type SymbolOptions } from '../../../src/index'
-import { useSymbolStyle } from '../navy'
+import { TbDownload } from 'react-icons/tb'
+import { Button, FieldSelect, Input, Label, MDText, Toggle, useToast } from '@kineticlogic/staresdk'
+import { CATALOG, Symbol, from2525, fromCot, type SymbolOptions } from '../../src/index'
+import { useSymbolStyle } from './navy'
 
 interface Form {
   size: string
@@ -74,6 +75,32 @@ function snippet(code: string, o: SymbolOptions, anchor: { x: number; y: number 
     + `const symbol = new Symbol('${code}', ${JSON.stringify(o, null, 2)})\nsymbol.asSVG()\nsymbol.getAnchor() // ${JSON.stringify({ x: +anchor.x.toFixed(1), y: +anchor.y.toFixed(1) })}\n\`\`\``
 }
 
+/** Saves a blob under `name` through a temporary link. */
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Download as SVG, or as a PNG at the chosen size. */
+function Downloads({ symbol, code }: { symbol: Symbol; code: string }) {
+  const { toast } = useToast()
+  const name = code.replace(/:/g, '-')
+  const png = () => symbol.asCanvas(1).toBlob((blob) => {
+    if (blob) save(blob, `${name}.png`)
+    else toast({ variant: 'error', message: 'The browser could not make a PNG of this symbol.' })
+  }, 'image/png')
+  return (
+    <div className="row">
+      <Button size="sm" variant="secondary" icon={<TbDownload />} onClick={() => save(new Blob([symbol.asSVG()], { type: 'image/svg+xml' }), `${name}.svg`)}>Download SVG</Button>
+      <Button size="sm" variant="secondary" icon={<TbDownload />} onClick={png}>Download PNG</Button>
+    </div>
+  )
+}
+
 function Preview({ raw, form }: { raw: string; form: Form }) {
   const style = useSymbolStyle()
   const { code, via } = resolve(raw)
@@ -94,22 +121,22 @@ function Preview({ raw, form }: { raw: string; form: Form }) {
         </span>
       </div>
       <p className="status" role="status">{status}</p>
+      {meta.valid ? <Downloads symbol={s} code={code} /> : null}
       <MDText markdown={snippet(code, options, a)} />
     </>
   )
 }
 
-export function Playground({ code, setCode }: { code: string; setCode: (c: string) => void }) {
+const initialCode = () => new URLSearchParams(location.search).get('code') ?? 'track:hostile:air'
+
+export function Playground() {
+  const [code, setCode] = useState(initialCode)
   const [form, setForm] = useState<Form>(EMPTY)
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }))
   return (
     <div className="workspace-row">
-      <CollapsiblePanel title="Options">
-        <div className="panel-body"><OptionsForm code={code} setCode={setCode} f={form} set={set} /></div>
-      </CollapsiblePanel>
-      <CollapsiblePanel title="Preview">
-        <div className="panel-body"><Preview raw={code} form={form} /></div>
-      </CollapsiblePanel>
+      <OptionsForm code={code} setCode={setCode} f={form} set={set} />
+      <div><Preview raw={code} form={form} /></div>
     </div>
   )
 }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Codes and identities</title>
+</head>
+<body>
+<h1>Codes and identities</h1>
+<p class="lede">How a symbol code is built, how the frame shows identity and dimension, and how symbols are coloured.</p>
+
+<h2>Codes</h2>
+<p>A track is <code>track:&lt;identity&gt;:&lt;dimension&gt;</code>, with an optional <code>:&lt;type&gt;</code>. Every other symbol is
+  <code>&lt;category&gt;:&lt;name&gt;</code>. Codes are case-insensitive.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td><code>identity</code></td><td><code>pending</code>, <code>unknown</code>, <code>assumed-friend</code>, <code>friend</code>, <code>neutral</code>, <code>suspect</code>, <code>hostile</code>, <code>joker</code>, <code>faker</code></td></tr>
+<tr><td><code>dimension</code></td><td><code>air</code>, <code>surface</code>, <code>subsurface</code></td></tr>
+<tr><td><code>type</code>, friendly</td><td>surface: <code>own-ship</code>, <code>carrier</code>; air: <code>cap</code>, <code>asw-patrol</code>, <code>asw-helicopter</code>, <code>missile</code></td></tr>
+<tr><td><code>type</code>, hostile</td><td>surface and subsurface: <code>ascm-launch</code>; air: <code>missile</code></td></tr>
+<tr><td>Categories</td><td><a href="#reference-and-status-points"><code>point</code></a>, <a href="#esm"><code>esm</code></a>, <a href="#electronic-warfare"><code>ew</code></a>, <a href="#acoustic"><code>acoustic</code></a>, <a href="#asw-plot-marks"><code>asw</code></a>, <a href="#surface-plotting-marks"><code>plot</code></a>, <a href="#formation"><code>formation</code></a></td></tr>
+</tbody>
+</table></div>
+<p>Lines of bearing (<code>esm:bearing</code>, <code>ew:jamming-source</code>, <code>acoustic:torpedo-noise</code>,
+  <code>acoustic:intercept</code>, <code>acoustic:hydrophone-effect</code> and <code>asw:torpedo-run-out</code>) are anchored at their
+  tail and point along <code>direction</code>.</p>
+
+<h2>Frames</h2>
+<p>NTDS frames follow one rule (NAVEDTRA 14308A §10.3.6): a circle for friendly, a diamond for hostile, a box for unknown; the
+  upper half for air, the whole shape for surface and the lower half for subsurface. The public sources define those three
+  identities. The other six take the nearest frame and are labelled as a convention. All 27 are under
+  <a href="#identities-and-dimensions">Identities and dimensions</a>.</p>
+
+
+<section class="component" data-options="SymbolOptions:colorMode color outlineWidth outlineColor">
+<h2>Colour modes</h2>
+<p class="summary">Colour by identity in MIL-STD-2525D's palettes, or in one colour as the manual prints them.</p>
+<div class="example" data-demo="colormodes"></div>
+<ul class="notes">
+  <li><code>light</code> and <code>medium</code> suit dark backgrounds; <code>dark</code> and <code>mono</code> suit light ones. The default is <code>medium</code>.</li>
+  <li>Symbols with no identity, such as reference points, take the last colour of each palette.</li>
+  <li>The Colour and Mono switch in the header redraws every symbol in this guide.</li>
+</ul>
+</section>
+</body>
+</html>

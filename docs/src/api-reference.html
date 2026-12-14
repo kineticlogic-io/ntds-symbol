@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>API reference</title>
+</head>
+<body>
+<h1>API reference</h1>
+<p class="lede">Everything <code>@kineticlogic/ntds-symbol</code> exports. The options tables are read from the same TypeScript the package ships.</p>
+
+<section class="component" data-options="SymbolOptions">
+<h2>Symbol</h2>
+<p class="summary"><code>new Symbol(code, options?)</code> is one symbol with its modifiers. The API mirrors milsymbol's, so it can stand in for it.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>asSVG()</code></td><td>SVG markup</td></tr>
+<tr><td><code>asCanvas()</code></td><td>An <code>HTMLCanvasElement</code> (browser)</td></tr>
+<tr><td><code>toDataURL()</code></td><td>A <code>data:image/svg+xml</code> URL, for <code>&lt;img&gt;</code> and map icon layers</td></tr>
+<tr><td><code>getAnchor()</code></td><td><code>{ x, y }</code>: the track's position in the image, in pixels from its top-left corner</td></tr>
+<tr><td><code>getSize()</code></td><td><code>{ width, height }</code> in pixels</td></tr>
+<tr><td><code>getColor()</code></td><td>The colour the symbol is drawn in</td></tr>
+<tr><td><code>getMetadata()</code></td><td><code>{ code, name, valid, identity, dimension, type, category, sources, convention }</code></td></tr>
+<tr><td><code>isValid()</code></td><td>False for a code that is not in the catalog</td></tr>
+<tr><td><code>getOptions()</code>, <code>setOptions(options)</code></td><td>The options, or the symbol with them merged in, for chaining</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="component" data-options="TrackHistoryOptions">
+<h2>trackHistory</h2>
+<p class="summary"><code>trackHistory(points, options)</code> returns an SVG <code>&lt;g&gt;</code> for past positions in your own coordinates, oldest first. Examples are under <a href="#track-history">Track history</a>.</p>
+</section>
+
+<section class="component" data-options="HistoryMarkOptions">
+<h2>HistoryMark</h2>
+<p class="summary"><code>new HistoryMark(options)</code> is the mark for one past position, the one <code>trackHistory</code> draws there, as a standalone image. It has <code>asSVG()</code>, <code>asCanvas()</code>, <code>toDataURL()</code>, <code>getAnchor()</code>, <code>getSize()</code>, <code>getColor()</code>, <code>getOptions()</code> and <code>setOptions(options)</code>, as <code>Symbol</code> does; the anchor is the plotted position, or a missile arrow's tip. Examples are under <a href="#history-marks">History marks</a>.</p>
+</section>
+
+<h2>from2525 and fromCot</h2>
+<p><code>from2525(sidc: string): string | null</code> and <code>fromCot(type: string): string | null</code> convert to an NTDS code.
+  Examples are under <a href="#from2525">Converters</a>.</p>
+
+<h2>Catalog</h2>
+<p>The data the library draws from, for pickers, legends and validators.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Export</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>CATALOG</code></td><td>Every symbol: code, name, category, sources, convention and geometry</td></tr>
+<tr><td><code>findEntry(code)</code></td><td>The catalog entry for a code, or <code>undefined</code></td></tr>
+<tr><td><code>parseCode(code)</code></td><td>A code's parts: identity, dimension and type, or category and name</td></tr>
+<tr><td><code>trackCode(identity, dimension, type?)</code></td><td>Builds a track code</td></tr>
+<tr><td><code>IDENTITIES</code>, <code>DIMENSIONS</code>, <code>TRACK_TYPES</code>, <code>FAMILY</code></td><td>The identities, dimensions, track types per frame family, and each identity's frame family</td></tr>
+<tr><td><code>SOURCES</code></td><td>The public documents, by id, that catalog entries cite</td></tr>
+<tr><td><code>PALETTES</code></td><td>The colour of each affiliation in each <code>colorMode</code></td></tr>
+<tr><td><code>ICON_SVG</code>, <code>ICON_MONO_SVG</code></td><td>The NTDS icon as SVG strings</td></tr>
+<tr><td><code>version</code></td><td>The package version</td></tr>
+</tbody>
+</table></div>
+
+<h2>Development</h2>
+<pre><code>npm install
+npm run check     # typecheck, lint, tests and build
+npm run docs      # this guide, into docs/
+npm run docs:dev  # this guide with live reload
+npm run icons     # regenerates assets/icon/ (needs rsvg-convert)</code></pre>
+<p>To release, bump <code>version</code> in <code>package.json</code> in a pull request. Merging to <code>main</code> publishes it to npm
+  with provenance and creates the <code>v&lt;version&gt;</code> GitHub release.</p>
+
+<h2>Licence</h2>
+<p><a href="https://github.com/kineticlogic-io/ntds-symbol/blob/main/LICENSE">MIT</a>. © 2026 kineticlogic.io. For consulting or
+  support, email <a href="mailto:admin@kineticlogic.io">admin@kineticlogic.io</a>. Not affiliated with or endorsed by the U.S. Navy or
+  the Department of Defense.</p>
+</body>
+</html>
