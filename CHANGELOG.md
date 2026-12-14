@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- `HistoryMark`: the mark for one track-history position (a dot, an x mark, a missile arrowhead or the fade wave) as a standalone SVG, data URL or canvas with an anchor, for map icon layers such as deck.gl's `IconLayer` that place each position and draw the joining line themselves. Its marks are the ones `trackHistory` draws (NAVEDTRA 14308A Figure 10-5, p. 10-12); `trackHistory`'s output is unchanged.
+- The symbol reference shows the history marks with their anchors.
+
 ## 0.2.0
 
 - The NTDS icon: a colour SVG, a single-colour 24 px SVG for buttons on Tabler's grid, and PNGs from 16 to 512 px, exported as `@kineticlogic/ntds-symbol/icon/*` and as `ICON_SVG` and `ICON_MONO_SVG`.
