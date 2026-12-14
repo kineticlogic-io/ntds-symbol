@@ -8,7 +8,7 @@
  */
 
 import type { Feature, FeatureCollection } from 'geojson'
-import type { StyleSpecification } from 'maplibre-gl'
+import type { CanvasSourceSpecification, StyleSpecification } from 'maplibre-gl'
 import { Symbol, trackHistory, type SymbolOptions, type TrackHistoryOptions } from '../../src/index'
 import land from './data/east-med-land.json'
 
@@ -99,20 +99,29 @@ function overlaySvg(style: SymbolOptions, c: PlotColours): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">${out}</svg>`
 }
 
-/** Draws the overlay SVG into a PNG data URL: MapLibre's image sources take raster images. */
+const CANVAS_ID = 'ntds-plot-overlay'
+
+/**
+ * Draws the overlay SVG into a hidden canvas that the style's canvas source reads. A canvas, not an
+ * image URL, because hosts with a strict content security policy refuse MapLibre's fetch of one.
+ */
 async function rasterise(svg: string): Promise<string> {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
     const img = new Image()
     img.src = url
     await img.decode()
+    document.getElementById(CANVAS_ID)?.remove()
     const canvas = document.createElement('canvas')
+    canvas.id = CANVAS_ID
+    canvas.hidden = true
     canvas.width = WIDTH
     canvas.height = HEIGHT
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('The browser gave no 2D canvas context')
     ctx.drawImage(img, 0, 0)
-    return canvas.toDataURL('image/png')
+    document.body.appendChild(canvas)
+    return CANVAS_ID
   } finally {
     URL.revokeObjectURL(url)
   }
@@ -120,13 +129,15 @@ async function rasterise(svg: string): Promise<string> {
 
 /** The whole plot as a MapLibre style, for MapView's `basemap`. */
 export async function plotStyle(style: SymbolOptions, c: PlotColours): Promise<StyleSpecification> {
-  const overlay = await rasterise(overlaySvg(style, c))
+  const canvas = await rasterise(overlaySvg(style, c))
+  const overlay: CanvasSourceSpecification = { type: 'canvas', canvas, animate: false, coordinates: [[WEST, NORTH], [EAST, NORTH], [EAST, SOUTH], [WEST, SOUTH]] }
   return {
     version: 8,
     sources: {
       land: { type: 'geojson', data: land as FeatureCollection },
       rings: { type: 'geojson', data: ringLines() },
-      overlay: { type: 'image', url: overlay, coordinates: [[WEST, NORTH], [EAST, NORTH], [EAST, SOUTH], [WEST, SOUTH]] },
+      // The style spec's own types leave out canvas sources, which MapLibre adds.
+      overlay: overlay as unknown as StyleSpecification['sources'][string],
     },
     layers: [
       { id: 'ocean', type: 'background', paint: { 'background-color': c.ocean } },

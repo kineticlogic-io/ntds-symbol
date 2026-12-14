@@ -81,18 +81,24 @@ function IconDemo() {
   )
 }
 `,file:"docs/src/demos.tsx",lines:[83,91]},identities:{code:`import { Badge, DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
-import { DIMENSIONS, IDENTITIES, findEntry, trackCode, type Dimension, type Identity } from '@kineticlogic/ntds-symbol'
+import { DIMENSIONS, IDENTITIES, Symbol, findEntry, trackCode, type Dimension, type Identity } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace('-', ' ')
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -110,7 +116,7 @@ function IdentityMatrix() {
   ]
   return <DataTable aria-label="Track symbols by identity and dimension" columns={columns} rows={[...IDENTITIES]} rowKey={(i) => i} />
 }
-`,file:"docs/src/demos.tsx",lines:[109,120]},colormodes:{code:`import { PALETTES, Symbol, type ColorMode } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[115,126]},colormodes:{code:`import { PALETTES, Symbol, type ColorMode } from '@kineticlogic/ntds-symbol'
 import { NAVY } from './navy'
 
 const MODES: ColorMode[] = ['light', 'medium', 'dark', 'mono']
@@ -134,16 +140,22 @@ function ColorModes() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[125,141]},tracktypes:{code:`import { CATALOG, findEntry } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[131,147]},tracktypes:{code:`import { CATALOG, Symbol, findEntry } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -156,16 +168,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 function TrackTypes() {
   return <SymbolGrid codes={CATALOG.filter((e) => /^track:(friend|hostile):[a-z]+:/.test(e.code)).map((e) => e.code)} />
 }
-`,file:"docs/src/demos.tsx",lines:[151,153]},points:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[157,159]},points:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -178,16 +196,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Points() { return <SymbolGrid codes={codesOf('point')} /> }
-`,file:"docs/src/demos.tsx",lines:[154,154]},esm:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[160,160]},esm:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -200,16 +224,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Esm() { return <SymbolGrid codes={codesOf('esm')} /> }
-`,file:"docs/src/demos.tsx",lines:[155,155]},ew:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[161,161]},ew:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -222,16 +252,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function ElectronicWarfare() { return <SymbolGrid codes={codesOf('ew')} /> }
-`,file:"docs/src/demos.tsx",lines:[156,156]},acoustic:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[162,162]},acoustic:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -244,16 +280,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Acoustic() { return <SymbolGrid codes={codesOf('acoustic')} /> }
-`,file:"docs/src/demos.tsx",lines:[157,157]},asw:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[163,163]},asw:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -266,16 +308,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Asw() { return <SymbolGrid codes={codesOf('asw')} /> }
-`,file:"docs/src/demos.tsx",lines:[158,158]},plotting:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[164,164]},plotting:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -288,16 +336,22 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function PlottingMarks() { return <SymbolGrid codes={codesOf('plot')} /> }
-`,file:"docs/src/demos.tsx",lines:[159,159]},formation:{code:`import { CATALOG, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[165,165]},formation:{code:`import { CATALOG, Symbol, findEntry, type Category } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
 import { useSelectSymbol } from './select'
-import { Sym } from './Sym'
+import { placed } from './Sym'
 
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : \`<svg width="\${box.w}" height="\${box.h}" viewBox="0 0 \${box.w} \${box.h}" overflow="visible">\${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>\`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={\`\${entry?.name ?? code}: details\`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -310,7 +364,7 @@ function SymbolGrid({ codes }: { codes: string[] }) {
 const codesOf = (category: Category) => CATALOG.filter((e) => e.category === category).map((e) => e.code)
 
 function Formation() { return <SymbolGrid codes={codesOf('formation')} /> }
-`,file:"docs/src/demos.tsx",lines:[160,160]},raidsize:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[166,166]},raidsize:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
 
 function Variants({ code, variants, size = 44 }: { code: string; variants: SymbolOptions[]; size?: number }) {
@@ -329,7 +383,7 @@ function Variants({ code, variants, size = 44 }: { code: string; variants: Symbo
 function RaidSize() {
   return <Variants code="track:hostile:air" variants={[{ raidSize: 'one' }, { raidSize: 'few' }, { raidSize: 'many' }]} />
 }
-`,file:"docs/src/demos.tsx",lines:[178,180]},engaged:{code:`import { Sym } from './Sym'
+`,file:"docs/src/demos.tsx",lines:[184,186]},engaged:{code:`import { Sym } from './Sym'
 
 function Engaged() {
   return (
@@ -340,7 +394,7 @@ function Engaged() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[182,190]},speedleader:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[188,196]},speedleader:{code:`import { useState } from 'react'
 import { Label, Slider } from '@kineticlogic/staresdk'
 import { Sym } from './Sym'
 
@@ -359,7 +413,7 @@ function SpeedLeader() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[192,206]},letters:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[198,212]},letters:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
 
 function Variants({ code, variants, size = 44 }: { code: string; variants: SymbolOptions[]; size?: number }) {
@@ -378,7 +432,7 @@ function Variants({ code, variants, size = 44 }: { code: string; variants: Symbo
 function LetterModifiers() {
   return <Variants code="track:unknown:air" variants={(['J', 'K', 'U', 'T', 'N', 'S'] as const).map((letter) => ({ letter }))} size={38} />
 }
-`,file:"docs/src/demos.tsx",lines:[208,210]},texttags:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[214,216]},texttags:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
 
 function Variants({ code, variants, size = 44 }: { code: string; variants: SymbolOptions[]; size?: number }) {
@@ -397,7 +451,7 @@ function Variants({ code, variants, size = 44 }: { code: string; variants: Symbo
 function TextTags() {
   return <Variants code="track:friend:air" variants={[{ trackNumber: '7201', altitude: '25', iffMode2: '4123', iffMode3: '1200', text1: 'CAP 1', text2: 'FUEL 6.2' }]} size={48} />
 }
-`,file:"docs/src/demos.tsx",lines:[212,214]},designation:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[218,220]},designation:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
 
 function Variants({ code, variants, size = 44 }: { code: string; variants: SymbolOptions[]; size?: number }) {
@@ -416,7 +470,7 @@ function Variants({ code, variants, size = 44 }: { code: string; variants: Symbo
 function Designation() {
   return <Variants code="track:unknown:surface" variants={[{ designation: 'B', sizeEstimate: '1S' }, { designation: 'D', sizeEstimate: '3M' }]} />
 }
-`,file:"docs/src/demos.tsx",lines:[216,218]},outline:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[222,224]},outline:{code:`import { type SymbolOptions } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
 
 function Variants({ code, variants, size = 44 }: { code: string; variants: SymbolOptions[]; size?: number }) {
@@ -439,7 +493,7 @@ function Outline() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[220,226]},trackhistory:{code:`import { trackHistory } from '@kineticlogic/ntds-symbol'
+`,file:"docs/src/demos.tsx",lines:[226,232]},trackhistory:{code:`import { trackHistory } from '@kineticlogic/ntds-symbol'
 import { useSymbolStyle } from './navy'
 import { placed } from './Sym'
 
@@ -464,7 +518,7 @@ function TrackHistory() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[235,248]},from2525:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[241,254]},from2525:{code:`import { useState } from 'react'
 import { Button, Input, Label } from '@kineticlogic/staresdk'
 import { from2525 } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
@@ -485,13 +539,18 @@ function Conversions({ inputs, convert, labelText }: { inputs: string[]; convert
           {code ? <><Sym code={code} size={40} /><code>{code}</code></> : <span className="muted">{value.trim() ? 'null: no NTDS frame for this one' : 'Type a code'}</span>}
         </div>
       </div>
-      <div className="row">{inputs.map((i) => <Button key={i} size="xs" variant="secondary" onClick={() => setValue(i)}>{i}</Button>)}</div>
+      <div className="row">
+        {inputs.map((i) => {
+          const converted = convert(i)
+          return <Button key={i} size="sm" variant="secondary" icon={converted ? <Sym code={converted} size={16} /> : undefined} onClick={() => setValue(i)}>{i}</Button>
+        })}
+      </div>
     </div>
   )
 }
 
 function From2525() { return <Conversions inputs={SIDC_EXAMPLES} convert={from2525} labelText="MIL-STD-2525 symbol code" /> }
-`,file:"docs/src/demos.tsx",lines:[274,274]},fromcot:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[285,285]},fromcot:{code:`import { useState } from 'react'
 import { Button, Input, Label } from '@kineticlogic/staresdk'
 import { fromCot } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
@@ -512,13 +571,18 @@ function Conversions({ inputs, convert, labelText }: { inputs: string[]; convert
           {code ? <><Sym code={code} size={40} /><code>{code}</code></> : <span className="muted">{value.trim() ? 'null: no NTDS frame for this one' : 'Type a code'}</span>}
         </div>
       </div>
-      <div className="row">{inputs.map((i) => <Button key={i} size="xs" variant="secondary" onClick={() => setValue(i)}>{i}</Button>)}</div>
+      <div className="row">
+        {inputs.map((i) => {
+          const converted = convert(i)
+          return <Button key={i} size="sm" variant="secondary" icon={converted ? <Sym code={converted} size={16} /> : undefined} onClick={() => setValue(i)}>{i}</Button>
+        })}
+      </div>
     </div>
   )
 }
 
 function FromCot() { return <Conversions inputs={COT_EXAMPLES} convert={fromCot} labelText="Cursor on Target type" /> }
-`,file:"docs/src/demos.tsx",lines:[275,275]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[286,286]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { SOURCES } from '@kineticlogic/ntds-symbol'
 
 type Source = (typeof SOURCES)[keyof typeof SOURCES]
@@ -532,7 +596,7 @@ function Documents() {
   ]
   return <DataTable aria-label="Source documents" columns={columns} rows={Object.values(SOURCES)} rowKey={(s) => s.number} />
 }
-`,file:"docs/src/demos.tsx",lines:[281,289]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[292,300]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { CATALOG, type CatalogEntry } from '@kineticlogic/ntds-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -546,4 +610,4 @@ function Conventions() {
   ]
   return <DataTable aria-label="Library conventions" columns={columns} rows={CATALOG.filter((e) => e.convention)} rowKey={(e) => e.code} onRowClick={(e) => select(e.code)} maxHeight="60vh" />
 }
-`,file:"docs/src/demos.tsx",lines:[291,299]}};export{e as default};
+`,file:"docs/src/demos.tsx",lines:[302,310]}};export{e as default};

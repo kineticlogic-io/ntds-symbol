@@ -1,7 +1,8 @@
 /** Playground: any code, MIL-STD-2525 SIDC or CoT type, with the main options, and the code to draw it. A `?code=` in the page URL picks the starting code. */
 
 import { useMemo, useState } from 'react'
-import { FieldSelect, Input, Label, MDText, Toggle } from '@kineticlogic/staresdk'
+import { TbDownload } from 'react-icons/tb'
+import { Button, FieldSelect, Input, Label, MDText, Toggle, useToast } from '@kineticlogic/staresdk'
 import { CATALOG, Symbol, from2525, fromCot, type SymbolOptions } from '../../src/index'
 import { useSymbolStyle } from './navy'
 
@@ -74,6 +75,32 @@ function snippet(code: string, o: SymbolOptions, anchor: { x: number; y: number 
     + `const symbol = new Symbol('${code}', ${JSON.stringify(o, null, 2)})\nsymbol.asSVG()\nsymbol.getAnchor() // ${JSON.stringify({ x: +anchor.x.toFixed(1), y: +anchor.y.toFixed(1) })}\n\`\`\``
 }
 
+/** Saves a blob under `name` through a temporary link. */
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Download as SVG, or as a PNG at the chosen size. */
+function Downloads({ symbol, code }: { symbol: Symbol; code: string }) {
+  const { toast } = useToast()
+  const name = code.replace(/:/g, '-')
+  const png = () => symbol.asCanvas(1).toBlob((blob) => {
+    if (blob) save(blob, `${name}.png`)
+    else toast({ variant: 'error', message: 'The browser could not make a PNG of this symbol.' })
+  }, 'image/png')
+  return (
+    <div className="row">
+      <Button size="sm" variant="secondary" icon={<TbDownload />} onClick={() => save(new Blob([symbol.asSVG()], { type: 'image/svg+xml' }), `${name}.svg`)}>Download SVG</Button>
+      <Button size="sm" variant="secondary" icon={<TbDownload />} onClick={png}>Download PNG</Button>
+    </div>
+  )
+}
+
 function Preview({ raw, form }: { raw: string; form: Form }) {
   const style = useSymbolStyle()
   const { code, via } = resolve(raw)
@@ -94,6 +121,7 @@ function Preview({ raw, form }: { raw: string; form: Form }) {
         </span>
       </div>
       <p className="status" role="status">{status}</p>
+      {meta.valid ? <Downloads symbol={s} code={code} /> : null}
       <MDText markdown={snippet(code, options, a)} />
     </>
   )

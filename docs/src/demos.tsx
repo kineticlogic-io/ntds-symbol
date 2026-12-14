@@ -94,13 +94,19 @@ function IconDemo() {
 
 const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace('-', ' ')
 
-/** A symbol that opens its detail drawer, with its code under it and its anchor on the page. */
+/** A symbol that opens its detail drawer, with its code under it and its anchor on the page. The
+ *  track's position sits at the centre of a fixed box, so symbols line up whatever they draw around it. */
 function SymbolButton({ code, size = 34, withId = false }: { code: string; size?: number; withId?: boolean }) {
   const select = useSelectSymbol()
+  const style = useSymbolStyle()
   const entry = findEntry(code)
+  const box = { w: size * 2.6, h: size * 1.8 }
+  const svg = entry?.bearing
+    ? new Symbol(code, { size, direction: 90, ...style }).asSVG()
+    : `<svg width="${box.w}" height="${box.h}" viewBox="0 0 ${box.w} ${box.h}" overflow="visible">${placed(code, box.w / 2, box.h / 2, { size, ...style })}</svg>`
   return (
     <button type="button" className="sym-button" id={withId ? code.replace(/:/g, '-') : undefined} onClick={() => select(code)} aria-label={`${entry?.name ?? code}: details`}>
-      <Sym code={code} size={size} options={entry?.bearing ? { direction: 90 } : undefined} />
+      <span className="sym sym-box" style={{ width: box.w, height: box.h }} dangerouslySetInnerHTML={{ __html: svg }} />
       <code>{code}</code>
     </button>
   )
@@ -266,7 +272,12 @@ function Conversions({ inputs, convert, labelText }: { inputs: string[]; convert
           {code ? <><Sym code={code} size={40} /><code>{code}</code></> : <span className="muted">{value.trim() ? 'null: no NTDS frame for this one' : 'Type a code'}</span>}
         </div>
       </div>
-      <div className="row">{inputs.map((i) => <Button key={i} size="xs" variant="secondary" onClick={() => setValue(i)}>{i}</Button>)}</div>
+      <div className="row">
+        {inputs.map((i) => {
+          const converted = convert(i)
+          return <Button key={i} size="sm" variant="secondary" icon={converted ? <Sym code={converted} size={16} /> : undefined} onClick={() => setValue(i)}>{i}</Button>
+        })}
+      </div>
     </div>
   )
 }
