@@ -67,5 +67,16 @@
   <li>Points go oldest first. Draw the current symbol at the newest point, and on a moving map project the positions again whenever the view changes.</li>
 </ul>
 </section>
+
+<section class="component" data-options="HistoryMarkOptions">
+<h2>History marks</h2>
+<p class="summary"><code>new HistoryMark(options)</code> draws the mark for one past position as its own image with an anchor, for map icon layers that place each position and draw the joining line themselves.</p>
+<div class="example" data-demo="historymarks"></div>
+<ul class="notes">
+  <li>The marks are the ones <code>trackHistory</code> draws (NAVEDTRA 14308A Figure 10-5, p. 10-12). A faded mark is the position's own mark with the wave over it.</li>
+  <li>The crosshair is <code>getAnchor()</code>: the plotted position, or a missile arrow's tip. In deck.gl, one north-pointing arrow serves every missile position: <code>getAngle</code> turns it about the tip.</li>
+  <li>A dotted line for estimated positions belongs to whatever draws the joining line, so <code>estimated</code> stays a <code>trackHistory</code> option.</li>
+</ul>
+</section>
 </body>
 </html>

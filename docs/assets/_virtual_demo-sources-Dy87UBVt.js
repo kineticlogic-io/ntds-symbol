@@ -527,7 +527,45 @@ function TrackHistory() {
     </div>
   )
 }
-`,file:"docs/src/demos.tsx",lines:[241,254]},from2525:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[241,254]},historymarks:{code:`import { useMemo } from 'react'
+import { HistoryMark, type HistoryMarkOptions } from '@kineticlogic/ntds-symbol'
+import { useSymbolStyle } from './navy'
+
+const MARKS: HistoryMarkOptions[] = [
+  { identity: 'friend' },
+  { identity: 'hostile' },
+  { identity: 'hostile', missile: true, direction: 45 },
+  { identity: 'unknown', faded: true },
+  { identity: 'friend', faded: true },
+]
+
+function HistoryMarkImage({ options }: { options: HistoryMarkOptions }) {
+  const { colorMode, color } = useSymbolStyle()
+  const svg = useMemo(() => {
+    const mark = new HistoryMark({ ...options, markSize: 8, ...(colorMode ? { colorMode } : {}), ...(color ? { color } : {}) })
+    const k = 3
+    const { width, height } = mark.getSize()
+    const { x, y } = mark.getAnchor()
+    const [w, h, ax, ay] = [width * k, height * k, x * k, y * k]
+    return \`<svg width="\${w}" height="\${h}" viewBox="0 0 \${w} \${h}"><image href="\${mark.toDataURL()}" width="\${w}" height="\${h}"/>\`
+      + \`<g stroke="currentColor" stroke-width="0.75" opacity="0.7"><line x1="\${ax - 6}" y1="\${ay}" x2="\${ax + 6}" y2="\${ay}"/><line x1="\${ax}" y1="\${ay - 6}" x2="\${ax}" y2="\${ay + 6}"/></g></svg>\`
+  }, [options, colorMode, color])
+  return <span className="sym" role="img" aria-label={JSON.stringify(options)} dangerouslySetInnerHTML={{ __html: svg }} />
+}
+
+function HistoryMarks() {
+  return (
+    <div className="row row--spread">
+      {MARKS.map((o) => (
+        <figure key={JSON.stringify(o)} className="variant">
+          <HistoryMarkImage options={o} />
+          <figcaption><code>{JSON.stringify(o).replace(/"/g, "'").replace(/,/g, ', ')}</code></figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
+`,file:"docs/src/demos.tsx",lines:[279,290]},from2525:{code:`import { useState } from 'react'
 import { Button, Input, Label } from '@kineticlogic/staresdk'
 import { from2525 } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
@@ -559,7 +597,7 @@ function Conversions({ inputs, convert, labelText }: { inputs: string[]; convert
 }
 
 function From2525() { return <Conversions inputs={SIDC_EXAMPLES} convert={from2525} labelText="MIL-STD-2525 symbol code" /> }
-`,file:"docs/src/demos.tsx",lines:[285,285]},fromcot:{code:`import { useState } from 'react'
+`,file:"docs/src/demos.tsx",lines:[321,321]},fromcot:{code:`import { useState } from 'react'
 import { Button, Input, Label } from '@kineticlogic/staresdk'
 import { fromCot } from '@kineticlogic/ntds-symbol'
 import { Sym } from './Sym'
@@ -591,7 +629,7 @@ function Conversions({ inputs, convert, labelText }: { inputs: string[]; convert
 }
 
 function FromCot() { return <Conversions inputs={COT_EXAMPLES} convert={fromCot} labelText="Cursor on Target type" /> }
-`,file:"docs/src/demos.tsx",lines:[286,286]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[322,322]},documents:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { SOURCES } from '@kineticlogic/ntds-symbol'
 
 type Source = (typeof SOURCES)[keyof typeof SOURCES]
@@ -605,7 +643,7 @@ function Documents() {
   ]
   return <DataTable aria-label="Source documents" columns={columns} rows={Object.values(SOURCES)} rowKey={(s) => s.number} />
 }
-`,file:"docs/src/demos.tsx",lines:[292,300]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
+`,file:"docs/src/demos.tsx",lines:[328,336]},conventions:{code:`import { DataTable, type DataTableColumn } from '@kineticlogic/staresdk'
 import { CATALOG, type CatalogEntry } from '@kineticlogic/ntds-symbol'
 import { useSelectSymbol } from './select'
 import { Sym } from './Sym'
@@ -619,4 +657,4 @@ function Conventions() {
   ]
   return <DataTable aria-label="Library conventions" columns={columns} rows={CATALOG.filter((e) => e.convention)} rowKey={(e) => e.code} onRowClick={(e) => select(e.code)} maxHeight="60vh" />
 }
-`,file:"docs/src/demos.tsx",lines:[302,310]}};export{e as default};
+`,file:"docs/src/demos.tsx",lines:[338,346]}};export{e as default};

@@ -36,7 +36,8 @@ a code, a MIL-STD-2525 symbol code or a Cursor on Target type.
   joker, faker) across air, surface and subsurface
 - Modifiers: raid size, engaged, speed leaders, single-letter modifiers, track number, IFF modes,
   altitude, free text, raid designation and size estimate
-- Track history: x marks, dots and arrows for past positions, estimated and faded tracks
+- Track history: x marks, dots and arrows for past positions, estimated and faded tracks, drawn
+  whole or one mark at a time for map icon layers
 - Converters from MIL-STD-2525B/C letter codes, MIL-STD-2525D/E numeric codes and Cursor on Target
   types, so one track feed can be drawn in either symbology
 - SVG or Canvas output, or a data URL, with the anchor and size that map icon layers need
@@ -195,6 +196,65 @@ svg.innerHTML = trackHistory(past, { identity: 'hostile' })
 
 On a moving map, project the positions to screen coordinates again whenever the view changes.
 
+#### One mark at a time
+
+A GPU map such as deck.gl places each icon at a geographic position itself and draws the joining
+line in its own layer. `HistoryMark` gives it the mark for one position as a standalone image, with
+the same methods as `Symbol`. Its marks are the ones `trackHistory` draws.
+
+```ts
+import { HistoryMark } from '@kineticlogic/ntds-symbol'
+
+const mark = new HistoryMark({ identity: 'hostile', markSize: 6 })   // an x mark
+mark.asSVG()       // standalone <svg>
+mark.toDataURL()   // for <img> and icon layers
+mark.asCanvas()    // HTMLCanvasElement (browser)
+mark.getAnchor()   // the plotted position, in pixels from the image's top-left corner
+mark.getSize()     // { width, height }
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `identity` | | A dot for friendly and assumed friend, an x mark for the rest. |
+| `missile` | `false` | An arrowhead pointing along `direction`, anchored at its tip. |
+| `faded` | `false` | The position where the contact faded: the wave, over the position's mark. |
+| `direction` | `0` | Degrees true that a missile arrowhead points along. |
+| `markSize`, `strokeWidth` | `6`, `1.5` | Mark size and line width in pixels, as for `trackHistory`. |
+| `colorMode`, `color` | `'medium'` | As for `Symbol`. |
+
+A dotted line for estimated positions is drawn by whatever draws the joining line, so `estimated`
+stays a `trackHistory` option. In deck.gl, draw the line with a `PathLayer` and the marks with an
+`IconLayer`. One north-pointing arrow serves every missile position: `getAngle` turns it about its
+anchor, the tip.
+
+```ts
+import { IconLayer } from '@deck.gl/layers'
+import { HistoryMark } from '@kineticlogic/ntds-symbol'
+
+const cache = new Map()
+function mark(p) {   // p: { lon, lat, identity, missile, faded, course }
+  const key = `${p.identity}|${p.missile}|${p.faded}`
+  if (!cache.has(key)) {
+    const m = new HistoryMark({ identity: p.identity, missile: p.missile, faded: p.faded })
+    const { width, height } = m.getSize()
+    const { x, y } = m.getAnchor()
+    cache.set(key, { url: m.toDataURL(), id: key, width, height, anchorX: x, anchorY: y, mask: false })
+  }
+  return cache.get(key)
+}
+
+new IconLayer({
+  id: 'history', data: positions, getIcon: mark, sizeUnits: 'pixels',
+  getPosition: (p) => [p.lon, p.lat],
+  getSize: (p) => mark(p).height,
+  getAngle: (p) => (p.missile ? bearing - p.course : 0),   // counter-clockwise on screen; bearing is the map's
+  updateTriggers: { getAngle: [bearing] },                 // deck.gl caches accessors: re-run getAngle when the map turns
+})
+```
+
+`mask: false` keeps the marks' own colours. The wave of a faded missile position turns with its
+arrow; to keep the wave level, give that position its course as `direction` and an angle of `0`.
+
 ### On a map
 
 deck.gl's `IconLayer` takes the data URL and the anchor directly:
@@ -263,7 +323,7 @@ import { ICON_MONO_SVG } from '@kineticlogic/ntds-symbol'
 ntds-symbol is TypeScript compiled to plain JavaScript, with no dependencies. The symbols use no
 images or fonts: every frame, mark and arrow is geometry, and only letters and labels are text. It
 draws 1,000 symbols with speed leaders as SVG in about 10 milliseconds on a two-core cloud machine,
-and the browser bundle is 26 KB minified (10 KB gzipped). The package ships ES modules, CommonJS, a
+and the browser bundle is 27 KB minified (10 KB gzipped). The package ships ES modules, CommonJS, a
 browser bundle and type definitions.
 
 ## Sources

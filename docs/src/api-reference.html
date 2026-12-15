@@ -31,6 +31,11 @@
 <p class="summary"><code>trackHistory(points, options)</code> returns an SVG <code>&lt;g&gt;</code> for past positions in your own coordinates, oldest first. Examples are under <a href="#track-history">Track history</a>.</p>
 </section>
 
+<section class="component" data-options="HistoryMarkOptions">
+<h2>HistoryMark</h2>
+<p class="summary"><code>new HistoryMark(options)</code> is the mark for one past position, the one <code>trackHistory</code> draws there, as a standalone image. It has <code>asSVG()</code>, <code>asCanvas()</code>, <code>toDataURL()</code>, <code>getAnchor()</code>, <code>getSize()</code>, <code>getColor()</code>, <code>getOptions()</code> and <code>setOptions(options)</code>, as <code>Symbol</code> does; the anchor is the plotted position, or a missile arrow's tip. Examples are under <a href="#history-marks">History marks</a>.</p>
+</section>
+
 <h2>from2525 and fromCot</h2>
 <p><code>from2525(sidc: string): string | null</code> and <code>fromCot(type: string): string | null</code> convert to an NTDS code.
   Examples are under <a href="#from2525">Converters</a>.</p>

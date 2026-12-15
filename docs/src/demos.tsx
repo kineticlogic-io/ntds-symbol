@@ -6,8 +6,8 @@ import { Badge, Button, DataTable, Input, Label, Slider, useTheme, type DataTabl
 import { MapView } from '@kineticlogic/staresdk/map-view'
 import type { StyleSpecification } from 'maplibre-gl'
 import {
-  CATALOG, DIMENSIONS, IDENTITIES, PALETTES, SOURCES, Symbol, findEntry, from2525, fromCot, trackCode, trackHistory,
-  type CatalogEntry, type Category, type ColorMode, type Dimension, type Identity, type SymbolOptions,
+  CATALOG, DIMENSIONS, HistoryMark, IDENTITIES, PALETTES, SOURCES, Symbol, findEntry, from2525, fromCot, trackCode, trackHistory,
+  type CatalogEntry, type Category, type ColorMode, type Dimension, type HistoryMarkOptions, type Identity, type SymbolOptions,
 } from '../../src/index'
 import iconUrl from '../../assets/icon/ntds-symbol-128.png'
 import { MonoIcon } from './MonoIcon'
@@ -253,6 +253,42 @@ function TrackHistory() {
   )
 }
 
+const MARKS: HistoryMarkOptions[] = [
+  { identity: 'friend' },
+  { identity: 'hostile' },
+  { identity: 'hostile', missile: true, direction: 45 },
+  { identity: 'unknown', faded: true },
+  { identity: 'friend', faded: true },
+]
+
+/** One history mark at three times size, drawn from its data URL, with a crosshair at its anchor. */
+function HistoryMarkImage({ options }: { options: HistoryMarkOptions }) {
+  const { colorMode, color } = useSymbolStyle()
+  const svg = useMemo(() => {
+    const mark = new HistoryMark({ ...options, markSize: 8, ...(colorMode ? { colorMode } : {}), ...(color ? { color } : {}) })
+    const k = 3
+    const { width, height } = mark.getSize()
+    const { x, y } = mark.getAnchor()
+    const [w, h, ax, ay] = [width * k, height * k, x * k, y * k]
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${mark.toDataURL()}" width="${w}" height="${h}"/>`
+      + `<g stroke="currentColor" stroke-width="0.75" opacity="0.7"><line x1="${ax - 6}" y1="${ay}" x2="${ax + 6}" y2="${ay}"/><line x1="${ax}" y1="${ay - 6}" x2="${ax}" y2="${ay + 6}"/></g></svg>`
+  }, [options, colorMode, color])
+  return <span className="sym" role="img" aria-label={JSON.stringify(options)} dangerouslySetInnerHTML={{ __html: svg }} />
+}
+
+function HistoryMarks() {
+  return (
+    <div className="row row--spread">
+      {MARKS.map((o) => (
+        <figure key={JSON.stringify(o)} className="variant">
+          <HistoryMarkImage options={o} />
+          <figcaption><code>{JSON.stringify(o).replace(/"/g, "'").replace(/,/g, ', ')}</code></figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------- Converters
 
 const SIDC_EXAMPLES = ['SHAPWM----*****', 'SFSPCLCV--*****', '10033000001201000000', '10061500001101000000', 'SUGPUCI---*****']
@@ -331,6 +367,7 @@ export const DEMOS: Record<string, ComponentType> = {
   designation: Designation,
   outline: Outline,
   trackhistory: TrackHistory,
+  historymarks: HistoryMarks,
   from2525: From2525,
   fromcot: FromCot,
   playground: Playground,

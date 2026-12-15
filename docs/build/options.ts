@@ -1,4 +1,5 @@
-// Reads an exported options interface (`SymbolOptions`, `TrackHistoryOptions`) from its TypeScript
+// Reads an exported options interface (`SymbolOptions`, `TrackHistoryOptions`,
+// `HistoryMarkOptions`) from its TypeScript
 // declaration, so the guide's options tables are written by the compiler from the same source the
 // package ships.
 import { join } from 'node:path'
