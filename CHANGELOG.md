@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- A shorter README. Codes and options are in [docs/CODES.md](docs/CODES.md), and map examples in [docs/MAPS.md](docs/MAPS.md).
+
 ## 0.3.1
 
 - The package homepage is the symbol reference at https://kineticlogic-io.github.io/ntds-symbol/.
